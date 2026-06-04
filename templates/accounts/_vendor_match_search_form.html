@@ -1,0 +1,27 @@
+<div class="planner-card vendor-match-panel">
+<div class="vendor-match-panel__intro">
+<div>
+<p class="eyebrow">Venue Matchmaking</p>
+<h3>Find vendors available on your selected date.</h3>
+</div>
+<p class="section-copy">Pick a wedding date and we will show only venue photos uploaded by vendors who marked that day as available.</p>
+</div>
+
+{% if search_read_only %}
+<div class="form-error">Preview mode can view results, but only customer accounts save booking searches.</div>
+{% endif %}
+
+<form method="post" action="{% url 'customer_vendor_match_search' %}" class="vendor-match-form">
+{% csrf_token %}
+<input type="hidden" name="tab_id" value="{{ current_tab_id }}">
+<div class="form-grid form-grid--compact vendor-match-form__grid">
+<div class="form-group">
+<label class="form-label" for="vendorMatchDate">Wedding Date</label>
+<input id="vendorMatchDate" type="date" name="selected_date" class="form-control" value="{{ vendor_match_selected_date }}" required>
+</div>
+<div class="form-group vendor-match-form__actions">
+<button type="submit" class="btn btn-primary">{% if search_read_only %}Preview Available Venues{% else %}Find Available Venues{% endif %}</button>
+</div>
+</div>
+</form>
+</div>

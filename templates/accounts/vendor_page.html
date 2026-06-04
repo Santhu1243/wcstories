@@ -1,0 +1,295 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Vendor Page</title>
+<link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+
+<body class="login-body vendor-dashboard-body">
+
+<div class="auth-shell">
+<div class="auth-card vendor-dashboard-card">
+
+<div class="welcome-panel">
+<h3 class="auth-title">Vendor Dashboard</h3>
+<p class="welcome-name">Welcome, {{ name }}</p>
+<p class="success-note">Manage your business profile and keep your photo gallery ready for customers to review.</p>
+</div>
+
+{% if success_message %}
+<div class="form-success">{{ success_message }}</div>
+{% endif %}
+{% if error_message %}
+<div class="form-error">{{ error_message }}</div>
+{% endif %}
+
+<section class="vendor-dashboard-section">
+<div class="vendor-dashboard-section__header">
+<div>
+<p class="eyebrow">Business Profile</p>
+<h4>Business Name</h4>
+</div>
+</div>
+<div class="vendor-business-card">
+<strong>{{ vendor.business_name|default:"Business name not available" }}</strong>
+<span>Owner: {{ vendor.owner_name|default:name }}</span>
+</div>
+</section>
+
+<section class="vendor-dashboard-section">
+<div class="vendor-dashboard-section__header">
+<div>
+<p class="eyebrow">Portfolio</p>
+<h4>Upload Photos</h4>
+</div>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="vendor-upload-form">
+{% csrf_token %}
+<input type="hidden" name="vendor_action" value="upload_photos">
+<input type="hidden" name="tab_id" value="{{ current_tab_id }}">
+<input type="hidden" name="calendar_month" value="{{ vendor_calendar_month }}">
+<input type="hidden" name="calendar_year" value="{{ vendor_calendar_year }}">
+<input type="hidden" name="calendar_selected_date" value="{{ vendor_calendar_selected_date_iso }}">
+<input type="hidden" name="calendar_selected_dates" value="{{ vendor_calendar_selected_dates_iso }}" data-vendor-selected-dates-input>
+<label class="vendor-upload-dropzone" for="vendorPhotos">
+<span class="vendor-upload-icon">+</span>
+<span class="vendor-upload-title">Choose business photos</span>
+<span class="vendor-upload-copy">Upload one or more images to showcase your business.</span>
+</label>
+<input id="vendorPhotos" type="file" name="photos" class="vendor-upload-input" accept="image/*" multiple>
+<button type="submit" class="btn btn-primary btn-inline">Upload Photos</button>
+</form>
+
+{% if vendor_photos %}
+<div class="vendor-photo-grid">
+{% for photo in vendor_photos %}
+<figure class="vendor-photo-card">
+<img src="{{ photo.image.url }}" alt="{{ vendor.business_name }} photo {{ forloop.counter }}" class="vendor-photo-image">
+<figcaption class="vendor-photo-card__meta">
+<span>Uploaded {{ photo.uploaded_at|date:"d M Y" }}</span>
+<form method="post" class="dashboard-inline-form" data-confirm-form="Delete this photo permanently from your vendor gallery?">
+{% csrf_token %}
+<input type="hidden" name="vendor_action" value="delete_photo">
+<input type="hidden" name="tab_id" value="{{ current_tab_id }}">
+<input type="hidden" name="photo_id" value="{{ photo.id }}">
+<input type="hidden" name="calendar_month" value="{{ vendor_calendar_month }}">
+<input type="hidden" name="calendar_year" value="{{ vendor_calendar_year }}">
+<input type="hidden" name="calendar_selected_date" value="{{ vendor_calendar_selected_date_iso }}">
+<input type="hidden" name="calendar_selected_dates" value="{{ vendor_calendar_selected_dates_iso }}" data-vendor-selected-dates-input>
+<button type="submit" class="btn btn-danger btn-inline btn-small">Delete Photo</button>
+</form>
+</figcaption>
+</figure>
+{% endfor %}
+</div>
+{% else %}
+<div class="empty-state vendor-empty-state">
+<h3>No photos uploaded yet</h3>
+<p>Add business photos here to start building your vendor portfolio.</p>
+</div>
+{% endif %}
+</section>
+
+<section class="vendor-dashboard-section vendor-dashboard-section--calendar">
+<div class="vendor-dashboard-section__header vendor-dashboard-section__header--split">
+<div>
+<p class="eyebrow">Schedule</p>
+<h4>Vendor Calendar</h4>
+</div>
+<p class="vendor-calendar-copy">Select or unselect multiple dates, keep them highlighted in green, and manage availability in one step while using the active date panel for event details.</p>
+</div>
+
+{% if vendor %}
+<div class="vendor-calendar-shell" data-vendor-calendar>
+<div class="vendor-calendar-panel">
+<div class="vendor-calendar-toolbar">
+<div class="vendor-calendar-nav">
+<a href="?calendar_month={{ vendor_calendar_previous_month }}&calendar_year={{ vendor_calendar_previous_year }}&selected_date={{ vendor_calendar_selected_date_iso }}&selected_dates={{ vendor_calendar_selected_dates_iso }}{% if current_tab_id %}&tab_id={{ current_tab_id|urlencode }}{% endif %}" class="btn btn-light btn-inline btn-small">Previous</a>
+<span class="vendor-calendar-month">{{ vendor_calendar_month_label }}</span>
+<a href="?calendar_month={{ vendor_calendar_next_month }}&calendar_year={{ vendor_calendar_next_year }}&selected_date={{ vendor_calendar_selected_date_iso }}&selected_dates={{ vendor_calendar_selected_dates_iso }}{% if current_tab_id %}&tab_id={{ current_tab_id|urlencode }}{% endif %}" class="btn btn-light btn-inline btn-small">Next</a>
+</div>
+
+<form method="get" class="vendor-calendar-filters">
+<label class="festival-filter">
+<span>Month</span>
+<select class="form-control" name="calendar_month">
+{% for value, label in vendor_calendar_month_choices %}
+<option value="{{ value }}" {% if value == vendor_calendar_month %}selected{% endif %}>{{ label }}</option>
+{% endfor %}
+</select>
+</label>
+<label class="festival-filter">
+<span>Year</span>
+<select class="form-control" name="calendar_year">
+{% for value in vendor_calendar_year_choices %}
+<option value="{{ value }}" {% if value == vendor_calendar_year %}selected{% endif %}>{{ value }}</option>
+{% endfor %}
+</select>
+</label>
+<input type="hidden" name="selected_date" value="{{ vendor_calendar_selected_date_iso }}">
+<input type="hidden" name="selected_dates" value="{{ vendor_calendar_selected_dates_iso }}">
+<input type="hidden" name="tab_id" value="{{ current_tab_id }}">
+<button type="submit" class="btn btn-primary btn-inline btn-small">Go</button>
+</form>
+</div>
+
+<div class="vendor-calendar-summary">
+<span class="festival-pill">{{ vendor_calendar_event_count }} event{{ vendor_calendar_event_count|pluralize }} this month</span>
+<span class="festival-pill">{{ vendor_calendar_availability_count }} available date{{ vendor_calendar_availability_count|pluralize }}</span>
+<span class="festival-pill">{{ vendor_calendar_holiday_count }} holiday{{ vendor_calendar_holiday_count|pluralize }} this month</span>
+<span class="festival-pill festival-pill--soft" data-vendor-selected-summary>{{ vendor_calendar_selected_count }} selected date{{ vendor_calendar_selected_count|pluralize }}</span>
+</div>
+
+<div class="vendor-calendar-selection-card">
+<p class="vendor-calendar-selection-card__label">Selected dates</p>
+<div class="vendor-calendar-selection-card__chips" data-vendor-selected-chip-list>
+{% for label in vendor_calendar_selected_dates_labels %}
+<span class="vendor-calendar-selection-chip">{{ label }}</span>
+{% endfor %}
+</div>
+</div>
+
+<div class="vendor-calendar-grid">
+{% for weekday in vendor_calendar_weekdays %}
+<span class="vendor-calendar-grid__weekday">{{ weekday }}</span>
+{% endfor %}
+
+{% for week in vendor_calendar_weeks %}
+{% for day in week %}
+{% if day.in_month %}
+<a
+href="?calendar_month={{ vendor_calendar_month }}&calendar_year={{ vendor_calendar_year }}&selected_date={{ day.iso_date }}&selected_dates={{ vendor_calendar_selected_dates_iso }}{% if current_tab_id %}&tab_id={{ current_tab_id|urlencode }}{% endif %}"
+class="vendor-calendar-day{% if day.is_selected %} vendor-calendar-day--selected{% endif %}{% if day.is_primary_selected %} vendor-calendar-day--active{% endif %}{% if day.event_count %} vendor-calendar-day--eventful{% endif %}{% if day.is_available %} vendor-calendar-day--available{% endif %}{% if day.holiday_count %} vendor-calendar-day--holiday{% endif %}{% if day.is_today %} vendor-calendar-day--today{% endif %}"
+data-vendor-calendar-day
+data-date="{{ day.iso_date }}"
+data-selected="{% if day.is_selected %}true{% else %}false{% endif %}"
+data-active="{% if day.is_primary_selected %}true{% else %}false{% endif %}"
+>
+<span class="vendor-calendar-day__number">{{ day.day_number }}</span>
+{% if day.preview_titles %}
+<span class="vendor-calendar-day__preview">{{ day.preview_titles|join:", " }}</span>
+{% elif day.holiday_titles %}
+<span class="vendor-calendar-day__preview">{{ day.holiday_count }} holiday{{ day.holiday_count|pluralize }} listed</span>
+{% elif day.is_available %}
+<span class="vendor-calendar-day__preview">Available for bookings</span>
+{% endif %}
+{% if day.holiday_titles %}
+<span class="vendor-calendar-day__tags">
+{% for holiday_title in day.holiday_titles %}
+<span class="festival-tag">{{ holiday_title }}</span>
+{% endfor %}
+{% if day.holiday_extra_count %}
+<span class="festival-tag festival-tag--count">+{{ day.holiday_extra_count }}</span>
+{% endif %}
+</span>
+{% endif %}
+{% if day.event_count %}
+<span class="vendor-calendar-day__count">{{ day.event_count }} event{{ day.event_count|pluralize }}</span>
+{% endif %}
+</a>
+{% else %}
+<div class="vendor-calendar-day vendor-calendar-day--outside" aria-hidden="true">
+<span class="vendor-calendar-day__number">{{ day.day_number }}</span>
+</div>
+{% endif %}
+{% endfor %}
+{% endfor %}
+</div>
+</div>
+
+<aside class="vendor-calendar-sidebar">
+<div class="vendor-calendar-sidebar__intro">
+<p class="eyebrow">Active Day</p>
+<h5 data-vendor-active-label>{{ vendor_calendar_selected_label }}</h5>
+<p>Use this panel for the active day while the green calendar selection can include multiple dates.</p>
+</div>
+
+<div class="vendor-availability-card">
+<div>
+<p class="eyebrow">Customer Visibility</p>
+<h5 data-vendor-availability-title>{% if vendor_calendar_selected_count == 1 %}{% if vendor_calendar_selected_is_available %}Available on this date{% else %}Not available on this date{% endif %}{% else %}{{ vendor_calendar_selected_available_count }} of {{ vendor_calendar_selected_count }} selected dates available{% endif %}</h5>
+<p data-vendor-availability-copy>{% if vendor_calendar_selected_count == 1 %}Toggle this status so customers can find your venue photos for {{ vendor_calendar_selected_label }}.{% else %}Apply availability for all selected dates at once. Click a green date again to unselect it.{% endif %}</p>
+</div>
+<form method="post" class="vendor-availability-form">
+{% csrf_token %}
+<input type="hidden" name="vendor_action" value="toggle_availability">
+<input type="hidden" name="tab_id" value="{{ current_tab_id }}">
+<input type="hidden" name="calendar_month" value="{{ vendor_calendar_month }}">
+<input type="hidden" name="calendar_year" value="{{ vendor_calendar_year }}">
+<input type="hidden" name="calendar_selected_date" value="{{ vendor_calendar_selected_date_iso }}">
+<input type="hidden" name="calendar_selected_dates" value="{{ vendor_calendar_selected_dates_iso }}" data-vendor-selected-dates-input>
+<button type="submit" class="btn {% if vendor_calendar_selected_count == 1 and vendor_calendar_selected_is_available %}btn-light{% else %}btn-primary{% endif %} btn-inline" data-vendor-availability-button>
+{% if vendor_calendar_selected_count == 1 %}{% if vendor_calendar_selected_is_available %}Remove Availability{% else %}Mark as Available{% endif %}{% else %}{% if vendor_calendar_selected_available_count == vendor_calendar_selected_count %}Remove Availability for Selected Dates{% else %}Mark Selected Dates as Available{% endif %}{% endif %}
+</button>
+</form>
+</div>
+
+<div class="festival-details vendor-calendar-holiday-card">
+<p class="eyebrow">India Holiday Calendar</p>
+{% if vendor_calendar_holiday_error %}
+<h3>Holiday feed unavailable</h3>
+<p class="festival-details__meta">{{ vendor_calendar_holiday_error }}</p>
+<div class="festival-details__list">
+<div class="festival-details__empty">
+Google's India holiday calendar could not be loaded for {{ vendor_calendar_month_label }} right now.
+</div>
+</div>
+{% else %}
+<h3>{% if vendor_calendar_selected_holidays %}Holiday details for {{ vendor_calendar_selected_label }}{% else %}No listed holiday on this day{% endif %}</h3>
+<p class="festival-details__meta">
+{% if vendor_calendar_holiday_source_name %}
+{{ vendor_calendar_holiday_source_name }}
+{% else %}
+Google Calendar - Holidays in India
+{% endif %}
+</p>
+<div class="festival-details__list">
+{% if vendor_calendar_selected_holidays %}
+{% for festival in vendor_calendar_selected_holidays %}
+<article class="festival-entry">
+<div class="festival-entry__topline">
+<span class="festival-entry__category">{{ festival.category }}</span>
+<span class="festival-entry__type">{{ festival.source_type }}</span>
+</div>
+<h4>{{ festival.title }}</h4>
+<p>{{ festival.detail }}</p>
+<div class="festival-entry__range">{{ festival.display_range }}</div>
+</article>
+{% endfor %}
+{% else %}
+<div class="festival-details__empty">
+Google's India holiday calendar does not list a holiday or observance on {{ vendor_calendar_selected_label }}.
+</div>
+{% endif %}
+</div>
+{% endif %}
+</div>
+</aside>
+</div>
+{% else %}
+<div class="empty-state vendor-empty-state">
+<h3>Vendor login required</h3>
+<p>Log in as a vendor to manage calendar events and date-based planning notes.</p>
+</div>
+{% endif %}
+</section>
+
+<div class="button-row">
+<form method="post" action="{% url 'logout' %}" class="dashboard-inline-auth-form">
+{% csrf_token %}
+<input type="hidden" name="tab_id" value="{{ current_tab_id }}">
+<button type="submit" class="btn btn-secondary">Log Out</button>
+</form>
+</div>
+
+</div>
+</div>
+
+{% include "accounts/_vendor_support_panel.html" %}
+
+<script src="{% static 'script.js' %}"></script>
+</body>
+</html>

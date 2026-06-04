@@ -1,0 +1,111 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checklist</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=support-stamp-20260528a">
+</head>
+
+<body class="wedding-body">
+
+    <header class="wedding-topbar">
+        <div class="page-shell topbar-inner">
+            <a href="{% url 'customer_plan_success' %}{% if current_tab_id %}?tab_id={{ current_tab_id|urlencode }}{% endif %}"
+                class="brand-mark" aria-label="WeddingCloud home">
+                <img src="{% static 'images/logo.png' %}" alt="WeddingCloud logo">
+            </a>
+            <div class="topbar-actions plan-success-profile">
+                <button type="button"
+                    onclick="document.getElementById('profileDropdown').classList.toggle('show-dropdown')"
+                    class="plan-success-profile__trigger"
+                    aria-haspopup="true" aria-expanded="false" aria-label="Profile Menu">
+                    {{ name|slice:":1"|upper }}
+                </button>
+
+                <div id="profileDropdown" class="plan-success-profile__panel">
+                    <div class="plan-success-profile__header">
+                        <h4 class="plan-success-profile__name">{{ plan.customer.name }}</h4>
+                        <p class="plan-success-profile__meta">{{ plan.customer.email }}</p>
+                        <p class="plan-success-profile__meta">{{ plan.customer.phone }}</p>
+                        <p class="plan-success-profile__license">Lic: {{ plan.customer.license_number }}</p>
+                    </div>
+                    <form method="post" action="{% url 'logout' %}" class="plan-success-profile__form">
+                        {% csrf_token %}
+                        <input type="hidden" name="tab_id" value="{{ current_tab_id }}">
+                        <button type="submit" class="btn btn-secondary plan-success-profile__logout">Log Out</button>
+                    </form>
+                </div>
+
+                <style>
+                    .show-dropdown {
+                        display: block !important;
+                    }
+                </style>
+            </div>
+        </div>
+    </header>
+
+    <main class="checklist-page">
+        <section class="checklist-page__frame">
+            <div class="checklist-page__header">
+                <div>
+                    <p class="eyebrow">Checklist</p>
+                    <h1>Wedding task planner</h1>
+                    <p>Organize your final wedding weeks, add custom tasks, and keep notes attached to each item so nothing gets missed before the celebration.</p>
+                    <div class="checklist-page__meta">
+                        <span>Date: {{ plan.wedding_date|date:"M d, Y" }}</span>
+                        <span>Location: {{ plan.location|default:"Not selected" }}</span>
+                        <span>Guests: {{ plan.get_number_of_guests_display|default:"Not set" }}</span>
+                    </div>
+                </div>
+                <a href="{% url 'customer_plan_success' %}{% if current_tab_id %}?tab_id={{ current_tab_id|urlencode }}{% endif %}" class="btn btn-light btn-inline">Back to Dashboard</a>
+            </div>
+
+            <section class="task-planner" data-task-planner data-planner-storage-key="customer-{{ plan.customer.id }}-plan-{{ plan.id }}">
+                <div class="task-planner__heading">
+                    <div>
+                        <p class="eyebrow">Wedding Task Planner</p>
+                        <h2>Track what needs attention each week.</h2>
+                        <p>Click any task to expand its notes, edit the title or description, and mark it complete when done.</p>
+                    </div>
+                </div>
+
+                <div class="task-planner__tabs" role="tablist" aria-label="Wedding planner weeks">
+                    <button type="button" class="task-planner__tab is-active" data-planner-tab="week-t-3" role="tab" aria-selected="true">Week T-3</button>
+                    <button type="button" class="task-planner__tab" data-planner-tab="week-t-2" role="tab" aria-selected="false">Week T-2</button>
+                    <button type="button" class="task-planner__tab" data-planner-tab="week-t-1" role="tab" aria-selected="false">Week T-1</button>
+                    <button type="button" class="task-planner__tab" data-planner-tab="wedding-week" role="tab" aria-selected="false">Wedding Week</button>
+                </div>
+
+                <div class="task-planner__panel" data-planner-panel>
+                    <div class="task-planner__panel-head">
+                        <strong data-planner-active-label>Week T-3</strong>
+                        <span>Tap a task to open its description and details.</span>
+                    </div>
+
+                    <div class="task-planner__list" data-planner-list></div>
+
+                    <div class="task-planner__footer">
+                        <span class="task-planner__footer-copy">Add Task</span>
+                        <button type="button" class="task-planner__add" data-planner-add aria-label="Add task">+</button>
+                    </div>
+                </div>
+            </section>
+
+            <div class="checklist-page__footer-actions">
+                <a href="{% url 'customer_budget_calculator' %}{% if current_tab_id %}?tab_id={{ current_tab_id|urlencode }}{% endif %}" class="btn btn-primary btn-inline">Open Budget Calculator</a>
+                <a href="{% url 'gifting_products' %}{% if current_tab_id %}?tab_id={{ current_tab_id|urlencode }}{% endif %}" class="btn btn-light btn-inline">Open Gifting Tool</a>
+            </div>
+        </section>
+    </main>
+
+    {% include "accounts/_support_chat_widget.html" %}
+
+    <script src="{% static 'script.js' %}"></script>
+</body>
+
+</html>

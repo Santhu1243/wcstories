@@ -1,0 +1,569 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html class="customer-landing-page">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WeddingCloud — Your Story Deserves a Perfect Chapter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="{% static 'images/cloud/0000.webp' %}" fetchpriority="high">
+<link rel="stylesheet" href="{% static 'style.css' %}?v=support-stamp-20260528a">
+</head>
+
+<body class="wedding-body customer-home-body">
+
+<noscript>
+<style>
+.cloud-scroll-scene { display: none; }
+.customer-page-content { opacity: 1 !important; visibility: visible !important; transform: none !important; }
+</style>
+</noscript>
+
+<!-- ═══ SCROLL-PINNED CLOUD SCENE ════════════════════════════════════════ -->
+<div
+  class="cloud-scroll-scene"
+  data-cloud-scroll-scene
+  data-cloud-frame-base="{% static 'images/cloud/' %}"
+  data-cloud-frame-count="{{ cloud_frames|length }}">
+  <div class="cloud-scroll-pin">
+    <div class="cloud-canvas">
+      <img
+        class="cloud-frame cloud-frame--active"
+        src="{% static 'images/cloud/0000.webp' %}"
+        alt=""
+        aria-hidden="true"
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+        data-cloud-primary>
+      <img
+        class="cloud-frame"
+        src="{% static 'images/cloud/0000.webp' %}"
+        alt=""
+        aria-hidden="true"
+        loading="eager"
+        decoding="async"
+        data-cloud-secondary>
+    </div>
+    <!-- Scroll hint -->
+    <div class="cloud-scroll-hint" data-cloud-hint aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+      <span>Scroll to continue</span>
+    </div>
+  </div>
+</div>
+<!-- ═════════════════════════════════════════════════════════════════════ -->
+
+<div class="customer-page-content" data-customer-page-content>
+
+<!-- Floating Pill Navbar -->
+<header class="ch-topbar">
+    <div class="ch-topbar-inner">
+        <a href="/" class="ch-brand-logo">
+            <img src="{% static 'images/logo.png' %}" alt="WeddingCloud Logo">
+        </a>
+
+        <div class="ch-profile-zone">
+            {% if is_logged_in %}
+            <!-- Logged-in: avatar + name + dropdown trigger -->
+            <div class="ch-profile-dropdown" id="chProfileDropdown">
+                <button class="ch-profile-trigger" id="chProfileTrigger" aria-expanded="false" aria-haspopup="true">
+                    <span class="ch-avatar" aria-hidden="true">{{ name|slice:":1"|upper }}</span>
+                    <span class="ch-profile-name">{{ name }}</span>
+                    <svg class="ch-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <!-- Dropdown panel -->
+                <div class="ch-profile-panel" id="chProfilePanel" role="menu">
+                    <div class="ch-profile-panel-header">
+                        <div class="ch-avatar ch-avatar--lg" aria-hidden="true">{{ name|slice:":1"|upper }}</div>
+                        <div class="ch-profile-info">
+                            <strong class="ch-profile-fullname">{{ name }}</strong>
+                            <span class="ch-profile-email">{{ customer_email }}</span>
+                        </div>
+                    </div>
+                    <hr class="ch-divider">
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="tab_id" value="{{ current_tab_id }}">
+                        <button type="submit" class="ch-logout-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <!-- Logged-out: link to login page -->
+            <a href="{% url 'login' %}" class="ch-login-link" title="Log in or Sign up">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span>Log In</span>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</header>
+
+<!-- Gold Hero Text -->
+<section class="ch-hero-section">
+    <h1 class="ch-hero-text">Your Story Deserves a<br>Perfect Chapter</h1>
+</section>
+
+<main>
+<!-- Horizontal Story Carousel -->
+<section id="stories" class="ch-story-section">
+<div class="ch-story-shell">
+{% if stories %}
+<div class="ch-story-track" id="storyTrack">
+{% for story in stories %}
+<article class="story-card" tabindex="0" role="button" aria-label="Read full story: {{ story.title }}">
+{% if story.image %}
+<img src="{{ story.image.url }}" alt="{{ story.title }}" class="story-image">
+{% else %}
+<div class="story-image story-image--placeholder">
+<span>{{ story.title|slice:":1" }}</span>
+</div>
+{% endif %}
+<div class="story-content">
+<span class="story-category">{{ story.get_category_display }}</span>
+<h3>{{ story.title }}</h3>
+<p>{{ story.description }}</p>
+{% if story.customer_name %}
+<div class="story-author">{{ story.customer_name }}</div>
+{% endif %}
+</div>
+</article>
+{% endfor %}
+</div>
+{% else %}
+<div class="ch-empty-stories">
+    <p>No stories yet. The super admin can add wedding stories from the dashboard.</p>
+</div>
+{% endif %}
+</div>
+</section>
+
+<div id="storyModal" class="story-modal" aria-hidden="true">
+<div class="story-modal__backdrop" data-close-story></div>
+<div class="story-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="storyModalTitle">
+<button type="button" class="story-modal__close" aria-label="Close story" data-close-story>&times;</button>
+<div class="story-modal__media" data-story-modal-media></div>
+<div class="story-modal__body">
+<span class="story-category" data-story-modal-category></span>
+<h2 id="storyModalTitle" data-story-modal-title></h2>
+<p data-story-modal-description></p>
+<div class="story-author" data-story-modal-author></div>
+</div>
+</div>
+</div>
+
+<!-- Vision Box -->
+<section class="ch-vision-section">
+    <div class="ch-vision-box">
+        <p class="ch-vision-text">
+            Every couple carries a vision — something personal, specific, and irreplaceable. Wedding Cloud is built for those who refuse to settle for ordinary. We curate, match, and orchestrate so that when that day arrives, everything already knows its place.
+        </p>
+        {% if is_logged_in %}
+        <a href="#plannerModal" class="ch-btn-journey" data-open-planner>Begin Your Journey</a>
+        {% else %}
+        <a href="{% url 'login' %}" class="ch-btn-journey">Begin Your Journey</a>
+        {% endif %}
+    </div>
+</section>
+
+<!-- 7 Vision Tiles -->
+<section class="ch-tiles-section">
+    <div class="ch-tiles-row">
+        <div class="ch-tile"></div>
+        <div class="ch-tile"></div>
+        <div class="ch-tile"></div>
+        <div class="ch-tile"></div>
+        <div class="ch-tile"></div>
+        <div class="ch-tile"></div>
+        <div class="ch-tile"></div>
+    </div>
+    <p class="ch-member-text">
+        Become a WeddingCloud Member and help us plan<br>your best wedding experience
+    </p>
+
+    <!-- Membership Cards -->
+    <div class="ch-membership-grid">
+
+        <!-- Silver -->
+        <div class="ch-membership-card ch-membership-card--silver">
+            <img src="{% static 'images/Silver.png' %}" alt="Silver Membership" class="ch-membership-img">
+            <a href="{% url 'login' %}" class="ch-price-btn">INR 7,499/–</a>
+        </div>
+
+        <!-- Gold -->
+        <div class="ch-membership-card ch-membership-card--gold">
+            <img src="{% static 'images/Gold.png' %}" alt="Gold Membership" class="ch-membership-img">
+            <a href="{% url 'login' %}" class="ch-price-btn">INR 15,999/–</a>
+        </div>
+
+        <!-- Diamond -->
+        <div class="ch-membership-card ch-membership-card--diamond">
+            <img src="{% static 'images/Diamond.png' %}" alt="Diamond Membership" class="ch-membership-img">
+            <a href="{% url 'login' %}" class="ch-price-btn">INR 25,999/–</a>
+        </div>
+
+    </div><!-- /.ch-membership-grid -->
+
+    <!-- Footer tagline -->
+    <p class="ch-footer-tagline">
+        We built WeddingCloud because every wedding<br>
+        is a once-in-a-lifetime story, and it deserves to<br>
+        be told beautifully.<br>
+        <strong>WeddingCloud&nbsp;·&nbsp;Est. 2023</strong>
+    </p>
+
+    <footer class="ch-footer-card" aria-label="WeddingCloud footer">
+        <div class="ch-footer-card__top">
+            <a href="/" class="ch-footer-logo" aria-label="WeddingCloud home">
+                <img src="{% static 'images/logo.png' %}" alt="WeddingCloud Logo">
+            </a>
+            <nav class="ch-footer-links" aria-label="Footer navigation">
+                <a href="#privacy-policy">Privacy Policy</a>
+                <a href="#terms-and-conditions">Terms &amp; Conditions</a>
+                <a href="#services">Services</a>
+                <a href="#partners">Partners</a>
+                <a href="#stories">Stories</a>
+            </nav>
+        </div>
+        <div class="ch-footer-card__base" aria-hidden="true"></div>
+    </footer>
+
+</section>
+
+</main>
+
+</div><!-- /.customer-page-content -->
+
+<div id="plannerModal" class="planner-modal {% if error_message %}planner-modal--visible{% endif %}" {% if error_message %}data-auto-open="true"{% endif %}>
+<div class="planner-modal__backdrop" data-close-planner></div>
+<div class="planner-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="plannerTitle">
+<button type="button" class="planner-modal__close" aria-label="Close planner" data-close-planner>&times;</button>
+<div class="planner-grid planner-grid--modal">
+<div class="planner-copy">
+<p class="eyebrow">Planner Form</p>
+<h2 id="plannerTitle">Tell us about the day you're imagining.</h2>
+<p>Use the structured planner below to capture dates, guest counts, event preferences, venues, food, vendors, and style details in one place.</p>
+<ul class="planner-points">
+<li>Dropdowns and grouped selections keep the flow fast and easy to complete</li>
+<li>Your saved choices stay available when you return to edit the plan</li>
+<li>Each section is structured for clean backend processing and follow-up</li>
+</ul>
+</div>
+
+<div class="planner-card">
+{% if planner_read_only %}
+<div class="form-error">This planner is in preview mode. Log in with a customer account to save a wedding plan.</div>
+{% endif %}
+{% if error_message %}
+<div class="form-error">{{ error_message }}</div>
+{% endif %}
+
+<form method="POST" class="planner-form">
+{% csrf_token %}
+<input type="hidden" name="tab_id" value="{{ current_tab_id }}">
+<div class="planner-section-block">
+<div class="planner-section-block__header">
+<h3>Basic Details</h3>
+<p>Start with the core logistics for your wedding celebration.</p>
+</div>
+<div class="form-grid">
+<div class="form-group form-group--full">
+<label class="form-label">Wedding Dates</label>
+<input type="hidden" name="selected_wedding_dates" value="{{ selected_wedding_dates }}" data-wedding-dates-input>
+<input type="hidden" name="wedding_date" value="{{ selected_wedding_date }}" data-wedding-date-input>
+<div class="wedding-date-picker-card" data-wedding-date-picker>
+<div class="wedding-date-picker-card__header">
+<div>
+<p class="wedding-date-picker-card__label">Chosen from Indian calendar</p>
+<strong class="wedding-date-picker-card__value" data-wedding-date-display>
+{% if selected_wedding_date_display %}
+{{ selected_wedding_date_display }}
+{% else %}
+Choose one or more wedding dates from the custom calendar below
+{% endif %}
+</strong>
+</div>
+<span class="wedding-date-picker-card__badge" data-wedding-date-badge>
+{% if selected_wedding_dates_display %}
+{{ selected_wedding_dates_display|length }} date{{ selected_wedding_dates_display|length|pluralize }} selected
+{% else %}
+Selection required
+{% endif %}
+</span>
+</div>
+<p class="wedding-date-picker-card__hint" data-wedding-date-helper>
+{% if selected_wedding_dates_display %}
+Tap another day in the calendar below to add or remove dates from this wedding plan.
+{% else %}
+Click any day in the Indian calendar below to add it to this customer plan.
+{% endif %}
+</p>
+<div class="wedding-date-picker-card__chips" data-wedding-dates-chip-list>
+{% if selected_wedding_dates_display %}
+{% for selected_date in selected_wedding_dates_display %}
+<span class="wedding-date-chip">{{ selected_date }}</span>
+{% endfor %}
+{% else %}
+<span class="wedding-date-chip wedding-date-chip--empty">No dates selected yet</span>
+{% endif %}
+</div>
+</div>
+</div>
+
+<div class="form-group">
+<label class="form-label">Location</label>
+<input type="text" name="location" class="form-control" value="{% if existing_plan %}{{ existing_plan.location }}{% endif %}" placeholder="Enter wedding city or venue area" required>
+</div>
+
+<div class="form-group">
+<label class="form-label">Wedding Type</label>
+<select name="wedding_type" class="form-control" required>
+<option value="">Select wedding type</option>
+{% for value, label in wedding_type_choices %}
+<option value="{{ value }}" {% if existing_plan and existing_plan.wedding_type == value %}selected{% endif %}>{{ label }}</option>
+{% endfor %}
+</select>
+</div>
+
+<div class="form-group">
+<label class="form-label">Number of Guests</label>
+<select name="number_of_guests" class="form-control" required>
+<option value="">Select guest count</option>
+{% for value, label in guest_count_choices %}
+<option value="{{ value }}" {% if existing_plan and existing_plan.number_of_guests == value %}selected{% endif %}>{{ label }}</option>
+{% endfor %}
+</select>
+</div>
+
+<div class="form-group">
+<label class="form-label">Number of Event Days</label>
+<select name="number_of_event_days" class="form-control" required>
+<option value="">Select event days</option>
+{% for value, label in event_day_choices %}
+<option value="{{ value }}" {% if existing_plan and existing_plan.number_of_event_days == value %}selected{% endif %}>{{ label }}</option>
+{% endfor %}
+</select>
+</div>
+</div>
+</div>
+
+<div class="planner-section-block">
+<div class="planner-section-block__header">
+<h3>India Public Holiday Calendar</h3>
+<p>Use Google's India holiday calendar inside the planner to compare your wedding month with Diwali, Holi, Eid, Christmas, and other public holidays.</p>
+</div>
+
+<section
+class="festival-card festival-card--planner"
+data-festival-calendar
+data-endpoint="{% url 'customer_festival_calendar' %}"
+data-can-load="{% if is_logged_in %}true{% else %}false{% endif %}"
+data-default-month="{{ festival_default_month }}"
+data-default-year="{{ festival_default_year }}"
+data-initial-selected-date="{{ selected_wedding_dates }}"
+>
+<div class="festival-card__intro">
+<p class="eyebrow">Live Feed</p>
+<h3>Festival-aware date planning</h3>
+<p>Switch month and year, then click any day in the custom calendar to add or remove it from your wedding date shortlist. Festival and holiday dates stay highlighted so you can compare availability before saving.</p>
+<div class="festival-card__controls">
+<label class="festival-filter">
+<span>Month</span>
+<select class="form-control" data-festival-month>
+{% for value, label in festival_month_choices %}
+<option value="{{ value }}" {% if value == festival_default_month %}selected{% endif %}>{{ label }}</option>
+{% endfor %}
+</select>
+</label>
+<label class="festival-filter">
+<span>Year</span>
+<select class="form-control" data-festival-year>
+{% for value in festival_year_choices %}
+<option value="{{ value }}" {% if value == festival_default_year %}selected{% endif %}>{{ value }}</option>
+{% endfor %}
+</select>
+</label>
+</div>
+<div class="festival-card__meta">
+<span class="festival-pill">Google source</span>
+<span class="festival-pill festival-pill--soft" data-festival-summary>Loading holidays...</span>
+</div>
+</div>
+
+<div class="festival-card__content">
+<div class="festival-calendar">
+<div class="festival-calendar__header">
+<div>
+<p class="eyebrow">Selected Month</p>
+<h3 data-festival-month-label>{{ festival_default_month_label }} {{ festival_default_year }}</h3>
+</div>
+<div class="festival-calendar__legend" aria-label="Calendar legend">
+<span><i class="festival-dot festival-dot--holiday"></i> Holiday</span>
+<span><i class="festival-dot festival-dot--selected"></i> Selected day</span>
+</div>
+</div>
+<div class="festival-calendar__status" data-festival-status role="status" aria-live="polite"></div>
+<div class="festival-calendar__weekdays" aria-hidden="true">
+<span>Sun</span>
+<span>Mon</span>
+<span>Tue</span>
+<span>Wed</span>
+<span>Thu</span>
+<span>Fri</span>
+<span>Sat</span>
+</div>
+<div class="festival-calendar__grid" data-festival-grid></div>
+</div>
+
+<aside class="festival-details" data-festival-details>
+<p class="eyebrow">Holiday Details</p>
+<h3 data-festival-detail-title>Select a highlighted day</h3>
+<p class="festival-details__meta" data-festival-detail-date>Choose any holiday date to view festival details.</p>
+<div class="festival-details__list" data-festival-detail-list>
+<div class="festival-details__empty">
+The calendar will highlight holidays from Google's India public holiday feed for the selected month.
+</div>
+</div>
+</aside>
+</div>
+</section>
+</div>
+
+<div class="planner-section-block">
+<div class="planner-section-block__header">
+<h3>Wedding Events</h3>
+<p>Select all events you want included in the celebration plan.</p>
+</div>
+<div class="option-grid">
+{% for value, label in wedding_event_choices %}
+<label class="check-tile">
+<input type="checkbox" name="wedding_events" value="{{ value }}" {% if value in selected_events %}checked{% endif %}>
+<span>{{ label }}</span>
+</label>
+{% endfor %}
+</div>
+</div>
+
+<div class="planner-section-block">
+<div class="planner-section-block__header">
+<h3>Venue Requirements</h3>
+<p>Choose the venue styles and any special setup preferences.</p>
+</div>
+<div class="option-grid">
+{% for value, label in venue_requirement_choices %}
+<label class="check-tile">
+<input type="checkbox" name="venue_requirements" value="{{ value }}" {% if value in selected_venue_requirements %}checked{% endif %}>
+<span>{{ label }}</span>
+</label>
+{% endfor %}
+</div>
+<div class="form-grid form-grid--compact">
+<div class="form-group">
+<label class="form-label">Custom Venue</label>
+<input type="text" name="custom_venue" class="form-control" value="{% if existing_plan %}{{ existing_plan.custom_venue }}{% endif %}" placeholder="Enter custom venue if selected">
+</div>
+<div class="form-group">
+<label class="form-label">Room Requirements</label>
+<select name="room_requirements" class="form-control" required>
+<option value="">Select room requirements</option>
+{% for value, label in room_requirement_choices %}
+<option value="{{ value }}" {% if existing_plan and existing_plan.room_requirements == value %}selected{% endif %}>{{ label }}</option>
+{% endfor %}
+</select>
+</div>
+<div class="form-group form-group--full">
+<label class="form-label">Additional Special Requirements</label>
+<textarea name="special_requirements" class="form-control form-control--textarea" placeholder="Share stage setup, rituals, accessibility, or venue-specific notes">{% if existing_plan %}{{ existing_plan.special_requirements }}{% endif %}</textarea>
+</div>
+</div>
+</div>
+
+<div class="planner-section-block">
+<div class="planner-section-block__header">
+<h3>Food Preferences</h3>
+<p>Capture food, cuisine, and service style preferences.</p>
+</div>
+<div class="form-grid">
+<div class="form-group">
+<label class="form-label">Food Type</label>
+<select name="food_preference" class="form-control" required>
+<option value="">Select food type</option>
+{% for value, label in food_preference_choices %}
+<option value="{{ value }}" {% if existing_plan and existing_plan.food_preference == value %}selected{% endif %}>{{ label }}</option>
+{% endfor %}
+</select>
+</div>
+<div class="form-group">
+<label class="form-label">Service Type</label>
+<select name="service_type" class="form-control" required>
+<option value="">Select service type</option>
+{% for value, label in service_type_choices %}
+<option value="{{ value }}" {% if existing_plan and existing_plan.service_type == value %}selected{% endif %}>{{ label }}</option>
+{% endfor %}
+</select>
+</div>
+</div>
+<div class="option-grid">
+{% for value, label in cuisine_preference_choices %}
+<label class="check-tile">
+<input type="checkbox" name="cuisine_preferences" value="{{ value }}" {% if value in selected_cuisines %}checked{% endif %}>
+<span>{{ label }}</span>
+</label>
+{% endfor %}
+</div>
+</div>
+
+<div class="planner-section-block">
+<div class="planner-section-block__header">
+<h3>Vendor Requirements</h3>
+<p>Select the service partners you need for your wedding.</p>
+</div>
+<div class="option-grid">
+{% for value, label in vendor_requirement_choices %}
+<label class="check-tile">
+<input type="checkbox" name="vendor_requirements" value="{{ value }}" {% if value in selected_vendor_requirements %}checked{% endif %}>
+<span>{{ label }}</span>
+</label>
+{% endfor %}
+</div>
+</div>
+
+<div class="planner-section-block">
+<div class="planner-section-block__header">
+<h3>Style and Theme</h3>
+<p>Choose the visual direction and ceremony mood that best fits your event.</p>
+</div>
+<div class="option-grid">
+{% for value, label in style_theme_choices %}
+<label class="check-tile">
+<input type="checkbox" name="style_themes" value="{{ value }}" {% if value in selected_style_themes %}checked{% endif %}>
+<span>{{ label }}</span>
+</label>
+{% endfor %}
+</div>
+</div>
+
+{% if planner_read_only %}
+<button type="button" class="btn btn-light" disabled>Customer Login Required</button>
+{% else %}
+<button type="submit" class="btn btn-primary">Save Wedding Plan</button>
+{% endif %}
+</form>
+</div>
+</div>
+</div>
+</div>
+
+{% include "accounts/_support_chat_widget.html" %}
+
+<script src="{% static 'script.js' %}?v=cloud-smooth-20260528a"></script>
+
+</body>
+</html>

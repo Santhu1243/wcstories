@@ -1,0 +1,60 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Customer Sign Up</title>
+<link rel="stylesheet" href="{% static 'style.css' %}">
+
+</head>
+
+<body class="login-body">
+
+<div class="auth-shell">
+<div class="auth-card">
+
+<h3 class="auth-title">Customer Sign Up</h3>
+
+{% if error %}
+<div class="form-error">{{ error }}</div>
+{% endif %}
+
+<form method="POST">
+{% csrf_token %}
+<input type="hidden" name="action" value="customer_signup">
+
+<div class="form-group">
+<label class="form-label">Name</label>
+<input type="text" name="name" class="form-control" value="{{ form_data.name|default:'' }}" required>
+</div>
+
+<div class="form-group">
+<label class="form-label">Email</label>
+<input type="email" name="email" class="form-control" value="{{ form_data.email|default:'' }}" required>
+</div>
+
+<div class="form-group">
+<label class="form-label">Phone</label>
+<input type="text" name="phone" class="form-control" value="{{ form_data.phone|default:'' }}" required>
+</div>
+
+<div class="form-group">
+<label class="form-label">Password</label>
+<input type="password" name="password" class="form-control" required>
+</div>
+
+<button type="submit" class="btn btn-primary">
+Register
+</button>
+
+</form>
+
+<div class="back-link">
+<a href="{% url 'login' %}">Back to Login</a>
+</div>
+
+</div>
+</div>
+
+</body>
+</html>

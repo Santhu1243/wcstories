@@ -1,0 +1,138 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wedding Countdown</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=support-stamp-20260528a">
+</head>
+
+<body class="wedding-body">
+
+    <header class="wedding-topbar">
+        <div class="page-shell topbar-inner">
+            <a href="{{ dashboard_url }}" class="brand-mark" aria-label="WeddingCloud home">
+                <img src="{% static 'images/logo.png' %}" alt="WeddingCloud logo">
+            </a>
+            <div class="topbar-actions plan-success-profile">
+                <button type="button"
+                    onclick="document.getElementById('profileDropdown').classList.toggle('show-dropdown')"
+                    class="plan-success-profile__trigger"
+                    aria-haspopup="true" aria-expanded="false" aria-label="Profile Menu">
+                    {{ name|slice:":1"|upper }}
+                </button>
+
+                <div id="profileDropdown" class="plan-success-profile__panel">
+                    <div class="plan-success-profile__header">
+                        <h4 class="plan-success-profile__name">{{ customer.name }}</h4>
+                        <p class="plan-success-profile__meta">{{ customer.email }}</p>
+                        <p class="plan-success-profile__meta">{{ customer.phone }}</p>
+                        <p class="plan-success-profile__license">Lic: {{ customer.license_number }}</p>
+                    </div>
+                    <form method="post" action="{% url 'logout' %}" class="plan-success-profile__form">
+                        {% csrf_token %}
+                        <input type="hidden" name="tab_id" value="{{ current_tab_id }}">
+                        <button type="submit" class="btn btn-secondary plan-success-profile__logout">Log Out</button>
+                    </form>
+                </div>
+
+                <style>
+                    .show-dropdown {
+                        display: block !important;
+                    }
+                </style>
+            </div>
+        </div>
+    </header>
+
+    <main class="countdown-page">
+        <section class="countdown-page__frame">
+            <div class="countdown-page__header">
+                <div>
+                    <p class="eyebrow">Wedding Countdown</p>
+                    <h1>Watch the moment draw closer.</h1>
+                    <p>Your countdown refreshes automatically whenever this page opens, using the wedding date saved in your Wedding Cloud planner.</p>
+                </div>
+                <a href="{{ dashboard_url }}" class="btn btn-light btn-inline">Back to Dashboard</a>
+            </div>
+
+            <section class="countdown-stage {% if not countdown_has_target_date %}countdown-stage--empty{% endif %}"
+                data-countdown-root
+                data-countdown-mode="page"
+                data-countdown-date="{{ countdown_target_date }}">
+                <div class="countdown-stage__hero">
+                    <div class="countdown-stage__eyebrow">Live Tracker</div>
+                    <h2>Live countdown until your celebration.</h2>
+                    <p>
+                        {% if countdown_has_target_date %}
+                        We count down toward {{ countdown_target_date_display }} in days, hours, minutes, and seconds.
+                        {% else %}
+                        Venue date not selected yet. Once you save a wedding date in your planner, the countdown will appear here automatically.
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="countdown-board countdown-board--stacked">
+                    <div class="countdown-stack">
+                        <div class="countdown-stack__group">
+                            <div class="countdown-stack__digits countdown-stack__digits--days" data-countdown-days aria-live="polite">
+                                {% if countdown_has_target_date %}
+                                <span class="countdown-stack__digit">0</span>
+                                <span class="countdown-stack__digit">0</span>
+                                <span class="countdown-stack__digit">{{ countdown_days_remaining }}</span>
+                                {% else %}
+                                <span class="countdown-stack__digit countdown-stack__digit--placeholder">-</span>
+                                <span class="countdown-stack__digit countdown-stack__digit--placeholder">-</span>
+                                <span class="countdown-stack__digit countdown-stack__digit--placeholder">-</span>
+                                {% endif %}
+                            </div>
+                            <div class="countdown-stack__label">Days</div>
+                        </div>
+
+                        <div class="countdown-stack__group">
+                            <div class="countdown-stack__digits" data-countdown-hours aria-live="polite">
+                                <span class="countdown-stack__digit {% if not countdown_has_target_date %}countdown-stack__digit--placeholder{% endif %}">{% if countdown_has_target_date %}0{% else %}-{% endif %}</span>
+                                <span class="countdown-stack__digit {% if not countdown_has_target_date %}countdown-stack__digit--placeholder{% endif %}">{% if countdown_has_target_date %}0{% else %}-{% endif %}</span>
+                            </div>
+                            <div class="countdown-stack__label">Hours</div>
+                        </div>
+
+                        <div class="countdown-stack__group">
+                            <div class="countdown-stack__digits" data-countdown-minutes aria-live="polite">
+                                <span class="countdown-stack__digit {% if not countdown_has_target_date %}countdown-stack__digit--placeholder{% endif %}">{% if countdown_has_target_date %}0{% else %}-{% endif %}</span>
+                                <span class="countdown-stack__digit {% if not countdown_has_target_date %}countdown-stack__digit--placeholder{% endif %}">{% if countdown_has_target_date %}0{% else %}-{% endif %}</span>
+                            </div>
+                            <div class="countdown-stack__label">Minutes</div>
+                        </div>
+
+                        <div class="countdown-stack__group">
+                            <div class="countdown-stack__digits" data-countdown-seconds aria-live="polite">
+                                <span class="countdown-stack__digit {% if not countdown_has_target_date %}countdown-stack__digit--placeholder{% endif %}">{% if countdown_has_target_date %}0{% else %}-{% endif %}</span>
+                                <span class="countdown-stack__digit {% if not countdown_has_target_date %}countdown-stack__digit--placeholder{% endif %}">{% if countdown_has_target_date %}0{% else %}-{% endif %}</span>
+                            </div>
+                            <div class="countdown-stack__label">Seconds</div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="countdown-stage__message" data-countdown-message>
+                    {% if countdown_has_target_date %}
+                    Calculating your live countdown...
+                    {% else %}
+                    Save your wedding or venue date in the planner to start this countdown.
+                    {% endif %}
+                </div>
+            </section>
+        </section>
+    </main>
+
+    {% include "accounts/_support_chat_widget.html" %}
+
+    <script src="{% static 'script.js' %}?v=countdown-live-20260520b"></script>
+</body>
+
+</html>

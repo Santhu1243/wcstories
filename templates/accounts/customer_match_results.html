@@ -1,0 +1,77 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Available Venue Matches</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=support-stamp-20260528a">
+</head>
+
+<body class="wedding-body">
+
+    <header class="wedding-topbar">
+        <div class="page-shell topbar-inner">
+            <a href="{% url 'customer_vendor_matches' %}{% if current_tab_id %}?tab_id={{ current_tab_id|urlencode }}{% endif %}"
+                class="brand-mark">WeddingCloud</a>
+            <div class="topbar-actions">
+                <span class="topbar-user">Welcome, {{ name }}</span>
+                <form method="post" action="{% url 'logout' %}" class="dashboard-inline-auth-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="tab_id" value="{{ current_tab_id }}">
+                    <button type="submit" class="btn btn-secondary btn-inline">Log Out</button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <main class="plan-success-shell">
+        <section class="page-shell">
+            <div class="plan-success-card">
+                <p class="eyebrow">Venue Results</p>
+                <h1>Available venue photos for your selected date.</h1>
+                <p class="hero-text">
+                    {% if selected_date_display %}
+                    Showing matches for {{ selected_date_display }}.
+                    {% else %}
+                    Choose a date to see matched venue photos.
+                    {% endif %}
+                </p>
+
+                {% include "accounts/_vendor_match_search_form.html" %}
+
+                {% if error_message %}
+                <div class="form-error">{{ error_message }}</div>
+                {% elif matched_venues %}
+                <p class="vendor-match-results-meta">{{ matched_venues|length }} venue{{ matched_venues|length|pluralize
+                    }} matched your date.</p>
+                <div class="venue-album-grid">
+                    {% for venue in matched_venues %}
+                    <a href="{% url 'customer_vendor_gallery' venue.vendor_id %}?selected_date={{ selected_date }}{% if current_tab_id %}&tab_id={{ current_tab_id|urlencode }}{% endif %}"
+                        class="venue-album-card" aria-label="Open venue photo album">
+                        <img src="{{ venue.cover_photo_url }}" alt="Available venue cover photo"
+                            class="venue-album-card__image">
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <h3>No venues are available for this date yet</h3>
+                    <p>Try another date to see venue photos from vendors who have marked themselves available.</p>
+                </div>
+                {% endif %}
+
+                <div class="plan-success-actions">
+                    <a href="{% url 'customer_plan_success' %}{% if current_tab_id %}?tab_id={{ current_tab_id|urlencode }}{% endif %}"
+                        class="btn btn-primary btn-inline">Back to Your Plan</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    {% include "accounts/_support_chat_widget.html" %}
+
+    <script src="{% static 'script.js' %}"></script>
+</body>
+
+</html>

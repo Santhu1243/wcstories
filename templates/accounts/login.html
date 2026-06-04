@@ -1,0 +1,94 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Login</title>
+<link rel="stylesheet" href="{% static 'style.css' %}">
+
+</head>
+
+<body class="login-body">
+
+<div class="auth-shell">
+<div class="auth-card auth-card--narrow">
+
+<h3 class="auth-title">{% if admin_only %}Admin Login{% else %}Login{% endif %}</h3>
+{% if admin_only %}
+<p class="success-text">Sign in with your superadmin credentials to open the admin dashboard.</p>
+{% endif %}
+
+<form method="POST">
+{% csrf_token %}
+<input type="hidden" name="action" value="login">
+{% if current_tab_id %}
+<input type="hidden" name="tab_id" value="{{ current_tab_id }}">
+{% endif %}
+{% if next_url %}
+<input type="hidden" name="next" value="{{ next_url }}">
+{% endif %}
+{% if admin_only %}
+<input type="hidden" name="admin_only" value="1">
+{% endif %}
+
+<div class="form-group">
+<label class="form-label">Email or License Number</label>
+<input type="text" name="identifier" class="form-control" autocomplete="username" required>
+</div>
+
+<div class="form-group">
+<label class="form-label">Password</label>
+<input type="password" name="password" class="form-control" autocomplete="current-password" required>
+</div>
+
+{% if error %}
+<div class="form-error">{{ error }}</div>
+{% endif %}
+{% if status_message %}
+<div class="{% if status_message.level == 'success' %}form-success{% else %}form-error{% endif %}">{{ status_message.message }}</div>
+{% endif %}
+
+<button type="submit" class="btn btn-primary">Login</button>
+
+</form>
+
+{% if not admin_only %}
+<hr class="divider">
+
+<div class="auth-links">
+
+<p>Create Account</p>
+
+<div class="button-row">
+<a href="{% url 'customer_signup' %}?action=customer_signup" class="btn btn-success">
+Customer Sign Up
+</a>
+
+<a href="{% url 'vendor_signup' %}?action=vendor_signup" class="btn btn-warning">
+Vendor Sign Up
+</a>
+</div>
+
+</div>
+{% else %}
+<hr class="divider">
+
+<div class="auth-links">
+
+<p>Create Superadmin Account</p>
+
+<div class="button-row">
+<a href="/admin/?action=admin_signup" class="btn btn-primary">
+Superadmin Sign Up
+</a>
+</div>
+
+</div>
+{% endif %}
+
+</div>
+</div>
+
+<script src="{% static 'script.js' %}"></script>
+</body>
+</html>

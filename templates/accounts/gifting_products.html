@@ -1,0 +1,62 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Gifting Products</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="{% static 'style.css' %}?v=support-stamp-20260528a">
+</head>
+
+<body class="wedding-body gifting-body">
+<header class="wedding-topbar">
+<div class="page-shell topbar-inner">
+<a href="{% url 'customer_plan_success' %}{% if current_tab_id %}?tab_id={{ current_tab_id|urlencode }}{% endif %}" class="brand-mark">WeddingCloud</a>
+<div class="topbar-actions">
+<span class="topbar-user">{{ name }}</span>
+<a href="{% url 'customer_plan_success' %}{% if current_tab_id %}?tab_id={{ current_tab_id|urlencode }}{% endif %}" class="btn btn-light btn-inline">Back to Plan</a>
+</div>
+</div>
+</header>
+
+<main class="gifting-shell">
+<section class="gifting-hero">
+<p class="eyebrow">Gifting Tool</p>
+<h1>Choose a product to personalize.</h1>
+<p>Curated wedding favors ready for logos, names, dates, and keepsake messages.</p>
+</section>
+
+{% if products %}
+<section class="gifting-product-grid" aria-label="Gifting products">
+{% for product in products %}
+<a href="{% url 'gifting_product_customize' product.id %}{% if current_tab_id %}?tab_id={{ current_tab_id|urlencode }}{% endif %}" class="gifting-product-card">
+{% with image_url=product.display_image_url %}
+<span class="gifting-product-card__image-wrap">
+{% if image_url %}
+<img src="{{ image_url }}" alt="{{ product.name }}" class="gifting-product-card__image">
+{% else %}
+<span class="gifting-product-card__placeholder">{{ product.name|slice:":1" }}</span>
+{% endif %}
+</span>
+{% endwith %}
+<span class="gifting-product-card__body">
+<strong>{{ product.name }}</strong>
+<span>INR {{ product.price }}</span>
+<small>MOQ {{ product.minimum_order_quantity }}</small>
+</span>
+</a>
+{% endfor %}
+</section>
+{% else %}
+<section class="empty-state gifting-empty">
+<h3>No gifting products yet</h3>
+<p>The super admin can add products from the Gifting Products section in the dashboard.</p>
+</section>
+{% endif %}
+</main>
+
+{% include "accounts/_support_chat_widget.html" %}
+
+<script src="{% static 'script.js' %}"></script>
+</body>
+</html>

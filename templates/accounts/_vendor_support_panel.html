@@ -1,0 +1,106 @@
+{% load static %}
+
+{% if vendor_support_enabled %}
+<div
+    class="wc-support-chat wc-support-chat--vendor"
+    data-vendor-support-panel
+    data-history-url="{{ vendor_support_history_url }}"
+    data-send-url="{{ vendor_support_send_url }}"
+    data-mark-read-url="{{ vendor_support_mark_read_url }}"
+    data-attachment-max-bytes="{{ support_attachment_max_bytes }}"
+    data-attachment-max-files="{{ support_attachment_max_files }}"
+    data-ws-path="{{ vendor_support_ws_path }}">
+    <div class="wc-support-chat__csrf" hidden>
+        {% csrf_token %}
+    </div>
+
+    <button
+        type="button"
+        class="wc-support-chat__launcher"
+        data-vendor-support-toggle
+        aria-expanded="false"
+        aria-controls="vendorSupportChatPanel"
+        aria-label="Open super admin chat">
+        <span class="wc-support-chat__launcher-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" role="presentation">
+                <path d="M6.5 17.5c-1.2 0-2.2-1-2.2-2.2V7.9c0-1.2 1-2.2 2.2-2.2h11c1.2 0 2.2 1 2.2 2.2v7.4c0 1.2-1 2.2-2.2 2.2H11l-4.5 3.2v-3.2Z"></path>
+            </svg>
+        </span>
+        <span
+            class="wc-support-chat__launcher-badge {% if not vendor_support_unread_count %}is-hidden{% endif %}"
+            data-vendor-support-unread-count>
+            {{ vendor_support_unread_count }}
+        </span>
+    </button>
+
+    <section
+        id="vendorSupportChatPanel"
+        class="wc-support-chat__panel"
+        data-vendor-support-chat-panel
+        aria-hidden="true">
+        <header class="wc-support-chat__panel-header">
+            <img
+                class="wc-support-chat__stamp"
+                src="{% static 'images/Stamp.png' %}"
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async">
+            <div class="wc-support-chat__title">
+                <h1 class="wc-support-chat__eyebrow">Super Admin Chat</h1>
+            </div>
+            <div class="wc-support-chat__panel-actions">
+                <div class="wc-support-chat__presence" data-vendor-support-connection>
+                    <span data-vendor-support-connection-label></span>
+                </div>
+                <button type="button" class="wc-support-chat__close" data-vendor-support-close aria-label="Close super admin chat">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="wc-support-chat__messages" data-vendor-support-messages aria-live="polite">
+            <div class="wc-support-chat__state is-loading" data-vendor-support-state>
+                Loading messages...
+            </div>
+        </div>
+
+        <form
+            class="wc-support-chat__composer"
+            data-vendor-support-form
+            data-support-dropzone
+            data-attachment-max-bytes="{{ support_attachment_max_bytes }}"
+            data-attachment-max-files="{{ support_attachment_max_files }}">
+            <div class="support-attachment-tray" data-support-attachment-tray aria-live="polite"></div>
+            <p class="support-upload-status" data-support-upload-status aria-live="polite"></p>
+            <label class="support-attachment-button" title="Attach files">
+                <span class="sr-only">Attach files</span>
+                <input
+                    type="file"
+                    name="attachments"
+                    accept="{{ support_attachment_accept }}"
+                    multiple
+                    data-support-attachment-input>
+                <span aria-hidden="true">
+                    <svg viewBox="0 0 24 24" role="presentation">
+                        <path d="M7.5 12.2 13 6.7a3.2 3.2 0 0 1 4.5 4.5l-7.2 7.2a4.6 4.6 0 0 1-6.5-6.5l7.7-7.7"></path>
+                    </svg>
+                </span>
+            </label>
+            <label class="wc-support-chat__input-wrap">
+                <span class="sr-only">Message super admin</span>
+                <input
+                    type="text"
+                    name="message"
+                    maxlength="2000"
+                    class="wc-support-chat__input"
+                    placeholder="Message super admin..."
+                    data-vendor-support-input>
+            </label>
+            <button type="submit" class="wc-support-chat__send" data-vendor-support-send>
+                Send
+            </button>
+        </form>
+    </section>
+</div>
+{% endif %}

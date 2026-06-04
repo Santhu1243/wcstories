@@ -1,0 +1,180 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Customize {{ product.name }}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="{% static 'style.css' %}?v=support-stamp-20260528a">
+</head>
+
+<body class="wedding-body gifting-body">
+<header class="wedding-topbar">
+<div class="page-shell topbar-inner">
+<a href="{% url 'gifting_products' %}{% if current_tab_id %}?tab_id={{ current_tab_id|urlencode }}{% endif %}" class="brand-mark">Gifting Tool</a>
+<div class="topbar-actions">
+<span class="topbar-user">{{ name }}</span>
+<a href="{% url 'gifting_products' %}{% if current_tab_id %}?tab_id={{ current_tab_id|urlencode }}{% endif %}" class="btn btn-light btn-inline">All Products</a>
+</div>
+</div>
+</header>
+
+<main class="gifting-customizer-shell">
+{% if messages %}
+<section class="dashboard-flash-stack">
+{% for message in messages %}
+<div class="{% if message.tags == 'success' %}form-success{% else %}form-error{% endif %}">{{ message }}</div>
+{% endfor %}
+</section>
+{% endif %}
+
+<section class="gifting-customizer" data-gifting-customizer>
+<aside class="gifting-image-rail" aria-label="Product image previews">
+<p class="eyebrow">Product Images</p>
+{% for image in product_images %}
+<button type="button" class="gifting-gallery-thumb {% if image.is_preview %}gifting-gallery-thumb--active{% endif %}" data-gifting-gallery-image data-image-url="{{ image.url }}" data-is-preview="{% if image.is_preview %}true{% else %}false{% endif %}" aria-pressed="{% if image.is_preview %}true{% else %}false{% endif %}" title="{% if image.is_preview %}Customization preview image{% else %}Catalog image{% endif %}">
+<img src="{{ image.url }}" alt="{{ image.alt }}">
+{% if image.is_preview %}
+<span>Customization Preview</span>
+{% else %}
+<span>Catalog View</span>
+{% endif %}
+</button>
+{% endfor %}
+</aside>
+
+<div class="gifting-preview-panel">
+<p class="eyebrow">Live Preview</p>
+<h1>{{ product.name }}</h1>
+{% if preview_image %}
+<div class="gifting-preview-stage" data-gifting-preview-stage>
+<button type="button" class="gifting-share-button" data-gifting-share aria-label="Share this product">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M12 3v12"></path>
+<path d="m7 8 5-5 5 5"></path>
+<path d="M5 13v6h14v-6"></path>
+</svg>
+</button>
+<div class="gifting-preview-canvas" data-gifting-preview-canvas style="--gifting-product-mask: url('{{ preview_image.url }}');">
+<div class="gifting-preview-surface" data-gifting-preview-surface>
+<img src="{{ preview_image.url }}" alt="{{ product.name }}" class="gifting-preview-product">
+<div class="gifting-preview-print-area" data-gifting-print-area>
+<img {% if saved_customization and saved_customization.logo_image %}src="{{ saved_customization.logo_image.url }}"{% endif %} alt="Uploaded logo preview" class="gifting-preview-logo" data-gifting-logo-preview {% if not saved_customization or not saved_customization.logo_image %}hidden{% endif %}>
+<span class="gifting-preview-text" data-gifting-text-preview {% if not form.custom_text.value %}hidden{% endif %}>{{ form.custom_text.value|default:"" }}</span>
+</div>
+</div>
+</div>
+</div>
+{% else %}
+<div class="empty-state gifting-empty">
+<h3>No preview image available</h3>
+<p>Ask the super admin to add a product image before customizing this item.</p>
+</div>
+{% endif %}
+<div class="gifting-preview-meta">
+<span>INR {{ product.price }}</span>
+<span>MOQ {{ product.minimum_order_quantity }}</span>
+</div>
+</div>
+
+<aside class="gifting-control-panel">
+<p class="eyebrow">Customization</p>
+<h2>Add your wedding identity.</h2>
+<p class="gifting-control-copy">Upload a logo, add text, choose its direction, and position both directly on the product preview.</p>
+
+{% if form.non_field_errors %}
+<div class="form-error">
+{% for error in form.non_field_errors %}
+<div>{{ error }}</div>
+{% endfor %}
+</div>
+{% endif %}
+
+{% if saved_customization %}
+<div class="form-success">Saved customization #{{ saved_customization.id }} is ready for follow-up.</div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="planner-form gifting-form">
+{% csrf_token %}
+<input type="hidden" name="tab_id" value="{{ current_tab_id }}">
+
+<div class="form-group">
+<label for="{{ form.logo_image.id_for_label }}" class="form-label">Logo Upload</label>
+{{ form.logo_image }}
+{% for error in form.logo_image.errors %}
+<div class="field-error">{{ error }}</div>
+{% endfor %}
+</div>
+
+<div class="form-group">
+<label for="{{ form.custom_text.id_for_label }}" class="form-label">Custom Text</label>
+{{ form.custom_text }}
+{% for error in form.custom_text.errors %}
+<div class="field-error">{{ error }}</div>
+{% endfor %}
+</div>
+
+<div class="form-group">
+<span class="form-label">Text Orientation</span>
+<div class="gifting-orientation-control">
+{{ form.text_orientation }}
+</div>
+{% for error in form.text_orientation.errors %}
+<div class="field-error">{{ error }}</div>
+{% endfor %}
+</div>
+
+<div class="gifting-control-grid">
+<label class="gifting-range-control">
+<span>Logo X</span>
+<input type="range" min="5" max="95" value="{{ form.logo_x.value|default:'50' }}" data-gifting-range="logoX">
+</label>
+<label class="gifting-range-control">
+<span>Logo Y</span>
+<input type="range" min="5" max="95" value="{{ form.logo_y.value|default:'42' }}" data-gifting-range="logoY">
+</label>
+<label class="gifting-range-control">
+<span>Logo Size</span>
+<input type="range" min="12" max="60" value="{{ form.logo_size.value|default:'28' }}" data-gifting-range="logoSize">
+</label>
+<label class="gifting-range-control">
+<span>Text X</span>
+<input type="range" min="5" max="95" value="{{ form.text_x.value|default:'50' }}" data-gifting-range="textX">
+</label>
+<label class="gifting-range-control">
+<span>Text Y</span>
+<input type="range" min="5" max="95" value="{{ form.text_y.value|default:'50' }}" data-gifting-range="textY">
+</label>
+<label class="gifting-range-control">
+<span>Text Size</span>
+<input type="range" min="14" max="42" value="{{ form.text_size.value|default:'42' }}" data-gifting-range="textSize">
+</label>
+</div>
+
+{{ form.logo_x }}
+{{ form.logo_y }}
+{{ form.logo_size }}
+{{ form.text_x }}
+{{ form.text_y }}
+{{ form.text_size }}
+
+<div class="form-group">
+<label for="{{ form.quantity.id_for_label }}" class="form-label">Quantity</label>
+{{ form.quantity }}
+{% for error in form.quantity.errors %}
+<div class="field-error">{{ error }}</div>
+{% endfor %}
+<p class="dashboard-form-note">Minimum order quantity for this product is {{ product.minimum_order_quantity }}.</p>
+</div>
+
+<button type="submit" class="btn btn-primary">Add Customized Product</button>
+</form>
+</aside>
+</section>
+</main>
+
+{% include "accounts/_support_chat_widget.html" %}
+
+<script src="{% static 'script.js' %}?v=gifting-text-strict-fit-20260511"></script>
+</body>
+</html>

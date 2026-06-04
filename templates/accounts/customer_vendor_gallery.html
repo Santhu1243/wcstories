@@ -1,0 +1,44 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Venue Gallery</title>
+<link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+
+<body class="venue-gallery-body">
+<button type="button" class="venue-gallery-close" data-gallery-close data-gallery-return-url="{{ gallery_return_url }}" aria-label="Close gallery">X</button>
+<main class="venue-gallery-shell">
+<div class="venue-gallery-grid">
+{% for photo in venue_photos %}
+<img src="{{ photo.image.url }}" alt="Venue gallery photo {{ forloop.counter }}" class="venue-gallery-image">
+{% endfor %}
+</div>
+</main>
+<script>
+(function () {
+    const closeButton = document.querySelector("[data-gallery-close]");
+    if (!closeButton) {
+        return;
+    }
+
+    const returnUrl = closeButton.dataset.galleryReturnUrl || "/";
+    const closeGallery = function () {
+        if (window.history.length > 1) {
+            window.history.back();
+            return;
+        }
+        window.location.href = returnUrl;
+    };
+
+    closeButton.addEventListener("click", closeGallery);
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            closeGallery();
+        }
+    });
+}());
+</script>
+</body>
+</html>

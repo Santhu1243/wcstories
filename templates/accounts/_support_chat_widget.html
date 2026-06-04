@@ -1,0 +1,105 @@
+{% load static %}
+
+{% if support_chat_enabled %}
+<div
+    class="wc-support-chat"
+    data-support-chat-widget
+    data-history-url="{{ support_chat_history_url }}"
+    data-send-url="{{ support_chat_send_url }}"
+    data-mark-read-url="{{ support_chat_mark_read_url }}"
+    data-attachment-max-bytes="{{ support_attachment_max_bytes }}"
+    data-attachment-max-files="{{ support_attachment_max_files }}"
+    data-ws-path="{{ support_chat_ws_path }}">
+    <div class="wc-support-chat__csrf" hidden>
+        {% csrf_token %}
+    </div>
+
+    <button
+        type="button"
+        class="wc-support-chat__launcher"
+        data-support-chat-toggle
+        aria-expanded="false"
+        aria-controls="wcSupportChatPanel"
+        aria-label="Open support chat">
+        <span class="wc-support-chat__launcher-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" role="presentation">
+                <path d="M6.5 17.5c-1.2 0-2.2-1-2.2-2.2V7.9c0-1.2 1-2.2 2.2-2.2h11c1.2 0 2.2 1 2.2 2.2v7.4c0 1.2-1 2.2-2.2 2.2H11l-4.5 3.2v-3.2Z"></path>
+            </svg>
+        </span>
+        <span
+            class="wc-support-chat__launcher-badge {% if not support_chat_unread_count %}is-hidden{% endif %}"
+            data-support-chat-badge>
+            {{ support_chat_unread_count }}
+        </span>
+    </button>
+
+    <section
+        id="wcSupportChatPanel"
+        class="wc-support-chat__panel"
+        data-support-chat-panel
+        aria-hidden="true">
+        <header class="wc-support-chat__panel-header">
+            <img
+                class="wc-support-chat__stamp"
+                src="{% static 'images/Stamp.png' %}"
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async">
+            <div class="wc-support-chat__title">
+                <h1 class="wc-support-chat__eyebrow">Wedding Cloud Support</h1>
+            </div>
+            <div class="wc-support-chat__panel-actions">
+                <div class="wc-support-chat__presence" data-support-chat-presence>
+                </div>
+                <button type="button" class="wc-support-chat__close" data-support-chat-close aria-label="Close support chat">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="wc-support-chat__messages" data-support-chat-messages aria-live="polite">
+            <div class="wc-support-chat__state is-loading" data-support-chat-state>
+                Loading your conversation...
+            </div>
+        </div>
+
+        <form
+            class="wc-support-chat__composer"
+            data-support-chat-form
+            data-support-dropzone
+            data-attachment-max-bytes="{{ support_attachment_max_bytes }}"
+            data-attachment-max-files="{{ support_attachment_max_files }}">
+            <div class="support-attachment-tray" data-support-attachment-tray aria-live="polite"></div>
+            <p class="support-upload-status" data-support-upload-status aria-live="polite"></p>
+            <label class="support-attachment-button" title="Attach files">
+                <span class="sr-only">Attach files</span>
+                <input
+                    type="file"
+                    name="attachments"
+                    accept="{{ support_attachment_accept }}"
+                    multiple
+                    data-support-attachment-input>
+                <span aria-hidden="true">
+                    <svg viewBox="0 0 24 24" role="presentation">
+                        <path d="M7.5 12.2 13 6.7a3.2 3.2 0 0 1 4.5 4.5l-7.2 7.2a4.6 4.6 0 0 1-6.5-6.5l7.7-7.7"></path>
+                    </svg>
+                </span>
+            </label>
+            <label class="wc-support-chat__input-wrap">
+                <span class="sr-only">Message support</span>
+                <input
+                    type="text"
+                    name="message"
+                    maxlength="2000"
+                    class="wc-support-chat__input"
+                    placeholder="Send a message to support..."
+                    data-support-chat-input>
+            </label>
+            <button type="submit" class="wc-support-chat__send" data-support-chat-send>
+                Send
+            </button>
+        </form>
+    </section>
+</div>
+{% endif %}

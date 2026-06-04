@@ -1,0 +1,33 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Access Denied</title>
+<link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+
+<body class="login-body">
+
+<div class="auth-shell">
+<div class="auth-card auth-card--narrow">
+<p class="eyebrow">Protected Area</p>
+<h3 class="auth-title">Access denied</h3>
+<p class="success-text">Your current role is authenticated, but it is not allowed to open this route.</p>
+
+{% if status_message %}
+<div class="{% if status_message.level == 'success' %}form-success{% else %}form-error{% endif %}">{{ status_message.message }}</div>
+{% endif %}
+
+{% if next_url %}
+<p class="section-copy">Requested path: <code>{{ next_url }}</code></p>
+{% endif %}
+
+<div class="button-row">
+<a href="{{ dashboard_url }}" class="btn btn-primary btn-inline">Go to Your Dashboard</a>
+</div>
+</div>
+</div>
+
+</body>
+</html>

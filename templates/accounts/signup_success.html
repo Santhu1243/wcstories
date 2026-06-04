@@ -1,0 +1,31 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Signup Successful</title>
+<link rel="stylesheet" href="{% static 'style.css' %}">
+
+</head>
+
+<body class="login-body">
+
+<div class="auth-shell">
+<div class="auth-card auth-card--narrow">
+
+<h3 class="auth-title">{{ account_type }} Signup Successful</h3>
+
+<div class="success-panel">
+<p class="success-text">Your account has been created successfully.</p>
+<p class="success-text">Your unique license number is:</p>
+<div class="license-badge">{{ license_number }}</div>
+<p class="success-note">Use this license number or your email along with your password to log in.</p>
+</div>
+
+<a href="/" class="btn btn-primary">Go to Login</a>
+
+</div>
+</div>
+
+</body>
+</html>

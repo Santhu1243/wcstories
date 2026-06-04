@@ -1,0 +1,307 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget Calculator</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=support-stamp-20260528a">
+</head>
+
+<body class="wedding-body">
+
+    <header class="wedding-topbar">
+        <div class="page-shell topbar-inner">
+            <a href="{% url 'customer_plan_success' %}{% if current_tab_id %}?tab_id={{ current_tab_id|urlencode }}{% endif %}"
+                class="brand-mark" aria-label="WeddingCloud home">
+                <img src="{% static 'images/logo.png' %}" alt="WeddingCloud logo">
+            </a>
+            <div class="topbar-actions plan-success-profile">
+                <button type="button"
+                    onclick="document.getElementById('profileDropdown').classList.toggle('show-dropdown')"
+                    class="plan-success-profile__trigger"
+                    aria-haspopup="true" aria-expanded="false" aria-label="Profile Menu">
+                    {{ name|slice:":1"|upper }}
+                </button>
+
+                <div id="profileDropdown" class="plan-success-profile__panel">
+                    <div class="plan-success-profile__header">
+                        <h4 class="plan-success-profile__name">{{ plan.customer.name }}</h4>
+                        <p class="plan-success-profile__meta">{{ plan.customer.email }}</p>
+                        <p class="plan-success-profile__meta">{{ plan.customer.phone }}</p>
+                        <p class="plan-success-profile__license">Lic: {{ plan.customer.license_number }}</p>
+                    </div>
+                    <form method="post" action="{% url 'logout' %}" class="plan-success-profile__form">
+                        {% csrf_token %}
+                        <input type="hidden" name="tab_id" value="{{ current_tab_id }}">
+                        <button type="submit" class="btn btn-secondary plan-success-profile__logout">Log Out</button>
+                    </form>
+                </div>
+
+                <style>
+                    .show-dropdown {
+                        display: block !important;
+                    }
+                </style>
+            </div>
+        </div>
+    </header>
+
+    <main class="budget-calc-page">
+        <section class="budget-calc-sheet" data-budget-calculator data-budget-mode="planner" data-budget-storage-key="customer-{{ plan.customer.id }}-plan-{{ plan.id }}">
+            <div class="budget-calc-sheet__frame">
+                <div class="budget-calc-sheet__title-wrap">
+                    <div class="budget-calc-sheet__title">WC Budget Calculator</div>
+                </div>
+
+                <section class="budget-calc-block">
+                    <div class="budget-calc-block__title">Wedding INFO</div>
+
+                    <div class="budget-calc-item">
+                        <label class="budget-calc-item__label">How Much are you planning to spend?</label>
+                        <div class="budget-calc-entry">
+                            <input type="text" class="budget-calc-entry__text" data-budget-limit-note aria-label="Budget note">
+                            <input type="text" inputmode="numeric" class="budget-calc-entry__amount" data-budget-limit aria-label="Total wedding budget" placeholder="0">
+                            <span class="budget-calc-entry__currency">INR</span>
+                        </div>
+                    </div>
+
+                    <div class="budget-calc-item">
+                        <label class="budget-calc-item__label">No. Of Guests Invited</label>
+                        <div class="budget-calc-entry budget-calc-entry--single">
+                            <input type="number" min="1" step="1" class="budget-calc-entry__single-input" data-budget-guests aria-label="Number of guests invited" placeholder="Guests">
+                        </div>
+                    </div>
+                </section>
+
+                <section class="budget-calc-block" data-budget-section>
+                    <div class="budget-calc-block__title">Couple</div>
+
+                    <div class="budget-calc-section-items" data-budget-items>
+                        <div class="budget-calc-item">
+                            <label class="budget-calc-item__label">Bride's Outfit</label>
+                            <div class="budget-calc-entry">
+                                <input type="text" class="budget-calc-entry__text" aria-label="Bride's outfit note">
+                                <input type="text" inputmode="numeric" class="budget-calc-entry__amount" data-budget-amount aria-label="Bride's outfit amount" placeholder="0">
+                                <span class="budget-calc-entry__currency">INR</span>
+                            </div>
+                        </div>
+
+                        <div class="budget-calc-item">
+                            <label class="budget-calc-item__label">Bride's Jewellery</label>
+                            <div class="budget-calc-entry">
+                                <input type="text" class="budget-calc-entry__text" aria-label="Bride's jewellery note">
+                                <input type="text" inputmode="numeric" class="budget-calc-entry__amount" data-budget-amount aria-label="Bride's jewellery amount" placeholder="0">
+                                <span class="budget-calc-entry__currency">INR</span>
+                            </div>
+                        </div>
+
+                        <div class="budget-calc-item">
+                            <label class="budget-calc-item__label">Groom's Outfit</label>
+                            <div class="budget-calc-entry">
+                                <input type="text" class="budget-calc-entry__text" aria-label="Groom's outfit note">
+                                <input type="text" inputmode="numeric" class="budget-calc-entry__amount" data-budget-amount aria-label="Groom's outfit amount" placeholder="0">
+                                <span class="budget-calc-entry__currency">INR</span>
+                            </div>
+                        </div>
+
+                        <div class="budget-calc-item">
+                            <label class="budget-calc-item__label">Groom's Jewellery</label>
+                            <div class="budget-calc-entry">
+                                <input type="text" class="budget-calc-entry__text" aria-label="Groom's jewellery note">
+                                <input type="text" inputmode="numeric" class="budget-calc-entry__amount" data-budget-amount aria-label="Groom's jewellery amount" placeholder="0">
+                                <span class="budget-calc-entry__currency">INR</span>
+                            </div>
+                        </div>
+
+                        <div class="budget-calc-item">
+                            <label class="budget-calc-item__label">Wedding Rings</label>
+                            <div class="budget-calc-entry">
+                                <input type="text" class="budget-calc-entry__text" aria-label="Wedding rings note">
+                                <input type="text" inputmode="numeric" class="budget-calc-entry__amount" data-budget-amount aria-label="Wedding rings amount" placeholder="0">
+                                <span class="budget-calc-entry__currency">INR</span>
+                            </div>
+                        </div>
+
+                        <div class="budget-calc-item">
+                            <label class="budget-calc-item__label">Hair &amp; Make Up</label>
+                            <div class="budget-calc-entry">
+                                <input type="text" class="budget-calc-entry__text" aria-label="Hair and makeup note">
+                                <input type="text" inputmode="numeric" class="budget-calc-entry__amount" data-budget-amount aria-label="Hair and makeup amount" placeholder="0">
+                                <span class="budget-calc-entry__currency">INR</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="budget-calc-add" data-budget-add>Add Another <span>+</span></button>
+
+                    <div class="budget-calc-item budget-calc-item--summary">
+                        <label class="budget-calc-item__label">Total</label>
+                        <div class="budget-calc-entry">
+                            <input type="text" class="budget-calc-entry__text budget-calc-entry__text" value=""  aria-label="Couple total note">
+                            <input type="text" class="budget-calc-entry__amount budget-calc-entry__amount--readonly" data-budget-section-total value="0" readonly aria-label="Couple total">
+                            <span class="budget-calc-entry__currency">INR</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="budget-calc-block" data-budget-section>
+                    <div class="budget-calc-block__title">Venue</div>
+
+                    <div class="budget-calc-section-items" data-budget-items>
+                        <div class="budget-calc-item">
+                            <label class="budget-calc-item__label">How Much are you planning to spend?</label>
+                            <div class="budget-calc-entry">
+                                <input type="text" class="budget-calc-entry__text" aria-label="Venue note">
+                                <input type="text" inputmode="numeric" class="budget-calc-entry__amount" data-budget-amount aria-label="Venue amount" placeholder="0">
+                                <span class="budget-calc-entry__currency">INR</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="budget-calc-add" data-budget-add>Add Another <span>+</span></button>
+
+                    <div class="budget-calc-item budget-calc-item--summary">
+                        <label class="budget-calc-item__label">Total</label>
+                        <div class="budget-calc-entry">
+                            <input type="text" class="budget-calc-entry__text budget-calc-entry__text" value=""  aria-label="Venue total note">
+                            <input type="text" class="budget-calc-entry__amount budget-calc-entry__amount--readonly" data-budget-section-total value="0" readonly aria-label="Venue total">
+                            <span class="budget-calc-entry__currency">INR</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="budget-calc-block" data-budget-section>
+                    <div class="budget-calc-block__title">Catering</div>
+
+                    <div class="budget-calc-section-items" data-budget-items>
+                        <div class="budget-calc-item">
+                            <label class="budget-calc-item__label">Cake</label>
+                            <div class="budget-calc-entry">
+                                <input type="text" class="budget-calc-entry__text" aria-label="Cake note">
+                                <input type="text" inputmode="numeric" class="budget-calc-entry__amount" data-budget-amount aria-label="Cake amount" placeholder="0">
+                                <span class="budget-calc-entry__currency">INR</span>
+                            </div>
+                        </div>
+
+                        <div class="budget-calc-item">
+                            <label class="budget-calc-item__label">Banquet</label>
+                            <div class="budget-calc-entry">
+                                <input type="text" class="budget-calc-entry__text" aria-label="Banquet note">
+                                <input type="text" inputmode="numeric" class="budget-calc-entry__amount" data-budget-amount aria-label="Banquet amount" placeholder="0">
+                                <span class="budget-calc-entry__currency">INR</span>
+                            </div>
+                        </div>
+
+                        <div class="budget-calc-item">
+                            <label class="budget-calc-item__label">Liquor</label>
+                            <div class="budget-calc-entry">
+                                <input type="text" class="budget-calc-entry__text" aria-label="Liquor note">
+                                <input type="text" inputmode="numeric" class="budget-calc-entry__amount" data-budget-amount aria-label="Liquor amount" placeholder="0">
+                                <span class="budget-calc-entry__currency">INR</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="budget-calc-add" data-budget-add>Add Another <span>+</span></button>
+
+                    <div class="budget-calc-item budget-calc-item--summary">
+                        <label class="budget-calc-item__label">Total</label>
+                        <div class="budget-calc-entry">
+                            <input type="text" class="budget-calc-entry__text budget-calc-entry__text" value=""  aria-label="Catering total note">
+                            <input type="text" class="budget-calc-entry__amount budget-calc-entry__amount--readonly" data-budget-section-total value="0" readonly aria-label="Catering total">
+                            <span class="budget-calc-entry__currency">INR</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="budget-calc-block" data-budget-section>
+                    <div class="budget-calc-block__title">Logistics</div>
+
+                    <div class="budget-calc-section-items" data-budget-items>
+                        <div class="budget-calc-item">
+                            <label class="budget-calc-item__label">Transportation</label>
+                            <div class="budget-calc-entry">
+                                <input type="text" class="budget-calc-entry__text" aria-label="Transportation note">
+                                <input type="text" inputmode="numeric" class="budget-calc-entry__amount" data-budget-amount aria-label="Transportation amount" placeholder="0">
+                                <span class="budget-calc-entry__currency">INR</span>
+                            </div>
+                        </div>
+
+                        <div class="budget-calc-item">
+                            <label class="budget-calc-item__label">Accommodation</label>
+                            <div class="budget-calc-entry">
+                                <input type="text" class="budget-calc-entry__text" aria-label="Accommodation note">
+                                <input type="text" inputmode="numeric" class="budget-calc-entry__amount" data-budget-amount aria-label="Accommodation amount" placeholder="0">
+                                <span class="budget-calc-entry__currency">INR</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="budget-calc-block" data-budget-section>
+                    <div class="budget-calc-block__title">Vendors</div>
+
+                    <div class="budget-calc-section-items" data-budget-items>
+                        <div class="budget-calc-item">
+                            <label class="budget-calc-item__label">Photography</label>
+                            <div class="budget-calc-entry">
+                                <input type="text" class="budget-calc-entry__text" aria-label="Photography note">
+                                <input type="text" inputmode="numeric" class="budget-calc-entry__amount" data-budget-amount aria-label="Photography amount" placeholder="0">
+                                <span class="budget-calc-entry__currency">INR</span>
+                            </div>
+                        </div>
+
+                        <div class="budget-calc-item">
+                            <label class="budget-calc-item__label">Music</label>
+                            <div class="budget-calc-entry">
+                                <input type="text" class="budget-calc-entry__text" aria-label="Music note">
+                                <input type="text" inputmode="numeric" class="budget-calc-entry__amount" data-budget-amount aria-label="Music amount" placeholder="0">
+                                <span class="budget-calc-entry__currency">INR</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="budget-calc-add" data-budget-add>Add Another <span>+</span></button>
+                </section>
+
+                <section class="budget-calc-block budget-calc-block--grand-total">
+                    <div class="budget-calc-block__title">TOTAL</div>
+                    <div class="budget-calc-grand-grid">
+                        <div class="budget-calc-item budget-calc-item--grand">
+                            <label class="budget-calc-item__label">Wedding Budget Utilized</label>
+                            <div class="budget-calc-entry budget-calc-entry--grand">
+                                <input type="text" class="budget-calc-entry__amount budget-calc-entry__amount--grand" data-budget-total-value value="0" readonly aria-label="Wedding budget utilized">
+                                <span class="budget-calc-entry__currency">INR</span>
+                            </div>
+                        </div>
+
+                        <div class="budget-calc-item budget-calc-item--grand">
+                            <label class="budget-calc-item__label">Total Avg Per Guest</label>
+                            <div class="budget-calc-entry budget-calc-entry--grand">
+                                <input type="text" class="budget-calc-entry__amount budget-calc-entry__amount--grand" data-budget-per-guest-value value="0" readonly aria-label="Average per guest">
+                                <span class="budget-calc-entry__currency">INR</span>
+                            </div>
+                        </div>
+
+                        <div class="budget-calc-item budget-calc-item--grand">
+                            <label class="budget-calc-item__label">Wedding Budget Remaining</label>
+                            <div class="budget-calc-entry budget-calc-entry--grand">
+                                <input type="text" class="budget-calc-entry__amount budget-calc-entry__amount--grand" data-budget-remaining-value value="0" readonly aria-label="Wedding budget remaining">
+                                <span class="budget-calc-entry__currency">INR</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    {% include "accounts/_support_chat_widget.html" %}
+
+    <script src="{% static 'script.js' %}?v=budget-calculator-20260514b"></script>
+</body>
+
+</html>

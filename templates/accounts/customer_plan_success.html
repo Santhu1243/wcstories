@@ -1,0 +1,355 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan Submitted</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=support-stamp-20260528a">
+</head>
+
+<body class="wedding-body plan-success-body">
+
+    <header class="wedding-topbar plan-success-topbar">
+        <div class="page-shell topbar-inner">
+            <a href="{% url 'customer_plan_success' %}{% if current_tab_id %}?tab_id={{ current_tab_id|urlencode }}{% endif %}"
+                class="brand-mark" aria-label="WeddingCloud home">
+                <img src="{% static 'images/logo.png' %}" alt="WeddingCloud logo">
+            </a>
+            <div class="topbar-actions plan-success-profile">
+                <button type="button"
+                    onclick="document.getElementById('profileDropdown').classList.toggle('show-dropdown')"
+                    class="plan-success-profile__trigger"
+                    aria-haspopup="true" aria-expanded="false" aria-label="Profile Menu">
+                    {{ name|slice:":1"|upper }}
+                </button>
+
+                <div id="profileDropdown" class="plan-success-profile__panel">
+                    <div class="plan-success-profile__header">
+                        <h4 class="plan-success-profile__name">{{ plan.customer.name }}</h4>
+                        <p class="plan-success-profile__meta">{{ plan.customer.email }}</p>
+                        <p class="plan-success-profile__meta">{{ plan.customer.phone }}</p>
+                        <p class="plan-success-profile__license">Lic: {{ plan.customer.license_number }}</p>
+                    </div>
+                    <form method="post" action="{% url 'logout' %}" class="plan-success-profile__form">
+                        {% csrf_token %}
+                        <input type="hidden" name="tab_id" value="{{ current_tab_id }}">
+                        <button type="submit" class="btn btn-secondary plan-success-profile__logout">Log Out</button>
+                    </form>
+                </div>
+
+                <style>
+                    .show-dropdown {
+                        display: block !important;
+                    }
+                </style>
+            </div>
+        </div>
+    </header>
+
+    <main class="plan-success-shell">
+        <section class="page-shell">
+            <div class="plan-success-card">
+                <section class="plan-success-hero">
+                    <div class="plan-success-hero__copy">
+                        <p class="eyebrow">Submission Confirmed</p>
+                        <h1>Your wedding plan is saved and ready to work from.</h1>
+                        <p class="hero-text">
+                            Your dashboard now brings the core wedding details, next-step tools, and available venue discovery into one place so planning can move with less friction.
+                        </p>
+                        <div class="plan-success-actions">
+                            <a href="{% url 'customer_budget_calculator' %}{% if current_tab_id %}?tab_id={{ current_tab_id|urlencode }}{% endif %}" class="btn btn-primary btn-inline">Open Budget Calculator</a>
+                            <a href="{% url 'customer_checklist' %}{% if current_tab_id %}?tab_id={{ current_tab_id|urlencode }}{% endif %}" class="btn btn-light btn-inline">Open Checklist</a>
+                        </div>
+                    </div>
+                    <aside class="plan-success-status" aria-label="Planning overview">
+                        <div class="plan-success-status__eyebrow">Planning Overview</div>
+                        <div class="plan-success-status__grid">
+                            <div class="plan-success-stat">
+                                <span class="plan-success-stat__label">Primary Date</span>
+                                <strong class="plan-success-stat__value">{{ plan.wedding_date|date:"M d, Y" }}</strong>
+                            </div>
+                            <div class="plan-success-stat">
+                                <span class="plan-success-stat__label">Guests</span>
+                                <strong class="plan-success-stat__value">{{ plan.get_number_of_guests_display|default:"Not set" }}</strong>
+                            </div>
+                            <div class="plan-success-stat">
+                                <span class="plan-success-stat__label">Available Venues</span>
+                                <strong class="plan-success-stat__value">{{ matched_vendor_count }}</strong>
+                            </div>
+                            <div class="plan-success-stat">
+                                <span class="plan-success-stat__label">Days Remaining</span>
+                                <strong class="plan-success-stat__value">{% if countdown_has_target_date %}{{ countdown_days_remaining }}{% else %}--{% endif %}</strong>
+                            </div>
+                        </div>
+                    </aside>
+                </section>
+
+                <section class="plan-section">
+                    <div class="plan-section-heading">
+                        <div>
+                            <p class="eyebrow">Plan Snapshot</p>
+                            <h2>Everything you saved, organized for a quick review.</h2>
+                        
+                <div class="plan-success-grid">
+                    <details class="plan-summary-card plan-summary-dropdown">
+                        <summary class="plan-summary-card__header plan-summary-dropdown__summary">
+                            <span class="plan-summary-card__eyebrow">Customer</span>
+                            <span class="plan-summary-card__title" role="heading" aria-level="3">Customer Details</span>
+                            <span class="plan-summary-card__intro">Primary contact information tied to this saved wedding plan.</span>
+                            <span class="plan-summary-dropdown__chevron" aria-hidden="true"></span>
+                        </summary>
+                        <div class="plan-summary-dropdown__content">
+                        <div class="plan-detail-list">
+                            <div class="plan-detail-item">
+                                <span class="plan-detail-item__label">Name</span>
+                                <strong class="plan-detail-item__value">{{ plan.customer.name }}</strong>
+                            </div>
+                            <div class="plan-detail-item">
+                                <span class="plan-detail-item__label">Email</span>
+                                <strong class="plan-detail-item__value">{{ plan.customer.email }}</strong>
+                            </div>
+                            <div class="plan-detail-item">
+                                <span class="plan-detail-item__label">Phone</span>
+                                <strong class="plan-detail-item__value">{{ plan.customer.phone }}</strong>
+                            </div>
+                            <div class="plan-detail-item">
+                                <span class="plan-detail-item__label">License</span>
+                                <strong class="plan-detail-item__value">{{ plan.customer.license_number }}</strong>
+                            </div>
+                        </div>
+                        </div>
+                    </details>
+
+                    <details class="plan-summary-card plan-summary-dropdown">
+                        <summary class="plan-summary-card__header plan-summary-dropdown__summary">
+                            <span class="plan-summary-card__eyebrow">Celebration</span>
+                            <span class="plan-summary-card__title" role="heading" aria-level="3">Wedding Details</span>
+                            <span class="plan-summary-card__intro">Core date, guest, and event decisions shaping the celebration timeline.</span>
+                            <span class="plan-summary-dropdown__chevron" aria-hidden="true"></span>
+                        </summary>
+                        <div class="plan-summary-dropdown__content">
+                        <div class="plan-detail-list">
+                            <div class="plan-detail-item">
+                                <span class="plan-detail-item__label">Primary Date</span>
+                                <strong class="plan-detail-item__value">{{ plan.wedding_date|date:"M d, Y" }}</strong>
+                            </div>
+                            <div class="plan-detail-item">
+                                <span class="plan-detail-item__label">Wedding Type</span>
+                                <strong class="plan-detail-item__value">{{ plan.get_wedding_type_display|default:"-" }}</strong>
+                            </div>
+                            <div class="plan-detail-item plan-detail-item--full">
+                                <span class="plan-detail-item__label">Selected Dates</span>
+                                <strong class="plan-detail-item__value">{% if plan.selected_wedding_dates_display_text %}{{ plan.selected_wedding_dates_display_text }}{% else %}{{ plan.wedding_date|date:"M d, Y" }}{% endif %}</strong>
+                            </div>
+                            <div class="plan-detail-item plan-detail-item--full">
+                                <span class="plan-detail-item__label">Location</span>
+                                <strong class="plan-detail-item__value">{{ plan.location }}</strong>
+                            </div>
+                            <div class="plan-detail-item">
+                                <span class="plan-detail-item__label">Guests</span>
+                                <strong class="plan-detail-item__value">{{ plan.get_number_of_guests_display|default:"-" }}</strong>
+                            </div>
+                            <div class="plan-detail-item">
+                                <span class="plan-detail-item__label">Event Days</span>
+                                <strong class="plan-detail-item__value">{{ plan.get_number_of_event_days_display|default:"-" }}</strong>
+                            </div>
+                            <div class="plan-detail-item plan-detail-item--full">
+                                <span class="plan-detail-item__label">Events</span>
+                                <strong class="plan-detail-item__value">{{ plan.wedding_events_display_text|default:"-" }}</strong>
+                            </div>
+                        </div>
+                        </div>
+                    </details>
+
+                    <details class="plan-summary-card plan-summary-dropdown">
+                        <summary class="plan-summary-card__header plan-summary-dropdown__summary">
+                            <span class="plan-summary-card__eyebrow">Venue + Dining</span>
+                            <span class="plan-summary-card__title" role="heading" aria-level="3">Venue and Food</span>
+                            <span class="plan-summary-card__intro">Space, room, and dining preferences that shape guest comfort and flow.</span>
+                            <span class="plan-summary-dropdown__chevron" aria-hidden="true"></span>
+                        </summary>
+                        <div class="plan-summary-dropdown__content">
+                        <div class="plan-detail-list">
+                            <div class="plan-detail-item plan-detail-item--full">
+                                <span class="plan-detail-item__label">Venue Requirements</span>
+                                <strong class="plan-detail-item__value">{{ plan.venue_requirements_display_text|default:"-" }}</strong>
+                            </div>
+                            <div class="plan-detail-item">
+                                <span class="plan-detail-item__label">Custom Venue</span>
+                                <strong class="plan-detail-item__value">{{ plan.custom_venue|default:"-" }}</strong>
+                            </div>
+                            <div class="plan-detail-item">
+                                <span class="plan-detail-item__label">Rooms</span>
+                                <strong class="plan-detail-item__value">{{ plan.get_room_requirements_display|default:"-" }}</strong>
+                            </div>
+                            <div class="plan-detail-item">
+                                <span class="plan-detail-item__label">Food Type</span>
+                                <strong class="plan-detail-item__value">{{ plan.get_food_preference_display|default:"-" }}</strong>
+                            </div>
+                            <div class="plan-detail-item">
+                                <span class="plan-detail-item__label">Service</span>
+                                <strong class="plan-detail-item__value">{{ plan.get_service_type_display|default:"-" }}</strong>
+                            </div>
+                            <div class="plan-detail-item plan-detail-item--full">
+                                <span class="plan-detail-item__label">Cuisines</span>
+                                <strong class="plan-detail-item__value">{{ plan.cuisine_preferences_display_text|default:"-" }}</strong>
+                            </div>
+                        </div>
+                        </div>
+                    </details>
+
+                    <details class="plan-summary-card plan-summary-dropdown">
+                        <summary class="plan-summary-card__header plan-summary-dropdown__summary">
+                            <span class="plan-summary-card__eyebrow">Execution</span>
+                            <span class="plan-summary-card__title" role="heading" aria-level="3">Vendors and Style</span>
+                            <span class="plan-summary-card__intro">Creative direction, vendor needs, and special notes for delivery.</span>
+                            <span class="plan-summary-dropdown__chevron" aria-hidden="true"></span>
+                        </summary>
+                        <div class="plan-summary-dropdown__content">
+                        <div class="plan-detail-list">
+                            <div class="plan-detail-item plan-detail-item--full">
+                                <span class="plan-detail-item__label">Vendor Requirements</span>
+                                <strong class="plan-detail-item__value">{{ plan.vendor_requirements_display_text|default:"-" }}</strong>
+                            </div>
+                            <div class="plan-detail-item plan-detail-item--full">
+                                <span class="plan-detail-item__label">Style Themes</span>
+                                <strong class="plan-detail-item__value">{{ plan.style_themes_display_text|default:"-" }}</strong>
+                            </div>
+                            <div class="plan-detail-item plan-detail-item--full">
+                                <span class="plan-detail-item__label">Special Requirements</span>
+                                <strong class="plan-detail-item__value">{{ plan.special_requirements|default:"-" }}</strong>
+                            </div>
+                            <div class="plan-detail-item plan-detail-item--full">
+                                <span class="plan-detail-item__label">Last Updated</span>
+                                <strong class="plan-detail-item__value">{{ plan.updated_at|date:"M d, Y g:i A" }}</strong>
+                            </div>
+                        </div>
+                        </div>
+                    </details>
+                </div>
+                </section>
+
+                <section class="plan-section">
+                    <div class="plan-section-heading">
+                        <div>
+                            <p class="eyebrow">Planning Tools</p>
+                            <h2>Jump into the parts of planning that need attention next.</h2>
+                        
+
+                    <div class="plan-tools-tile-grid">
+                        <section class="gifting-tool-card plan-tool-card plan-tool-card--tile">
+                            <div class="plan-tool-card__body">
+                                <div class="plan-tool-card__header">
+                                    <p class="eyebrow">Gifting Tool</p>
+                                    <h3>Design personalized wedding favors for your guests.</h3>
+                                    
+                               
+                            <div class="plan-tool-card__footer">
+                                
+                                <a href="{% url 'gifting_products' %}{% if current_tab_id %}?tab_id={{ current_tab_id|urlencode }}{% endif %}" class="btn btn-primary btn-inline">Open Gifting Tool</a>
+                            </div>
+                        </section>
+
+                        <section class="budget-calculator-card plan-tool-card plan-tool-card--tile" data-budget-calculator>
+                            <div class="budget-calculator-card__intro plan-tool-card__body">
+                                <div class="budget-calculator-card__copy plan-tool-card__header">
+                                    <p class="eyebrow">Budget Calculator</p>
+                                    <h3>Estimate your wedding budget by category.</h3>
+                                    
+                                </div>
+                                <div class="plan-tool-card__footer">
+                                    
+                                    <a href="{% url 'customer_budget_calculator' %}{% if current_tab_id %}?tab_id={{ current_tab_id|urlencode }}{% endif %}" class="btn btn-primary btn-inline">Open Budget Calculator</a>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="checklist-card plan-tool-card plan-tool-card--tile" aria-labelledby="planning-checklist-heading">
+                            <div class="checklist-card__intro plan-tool-card__body">
+                                <div class="checklist-card__copy plan-tool-card__header">
+                                    <p class="eyebrow">Checklist</p>
+                                    <h3 id="planning-checklist-heading">Stay on top of your next wedding planning steps.</h3>
+                                
+                                </div>
+                                <div class="plan-tool-card__footer">
+                                    
+                                    <a href="{% url 'customer_checklist' %}{% if current_tab_id %}?tab_id={{ current_tab_id|urlencode }}{% endif %}" class="btn btn-primary btn-inline">Open Checklist</a>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="plan-tools-grid">
+                        <section class="countdown-dashboard-card plan-tool-card" aria-labelledby="countdown-widget-heading">
+                            <div class="plan-tool-card__body">
+                                <div class="countdown-dashboard-card__copy plan-tool-card__header">
+                                    <p class="eyebrow">Countdown</p>
+                                    <h3 id="countdown-widget-heading">Keep your wedding day in sight.</h3>
+                                    <ul class="plan-tool-points">
+                                       
+                                    </ul>
+                                </div>
+
+                                <div class="plan-tool-card__footer">
+                                    
+                                    <a href="{% url 'customer_countdown' %}{% if current_tab_id %}?tab_id={{ current_tab_id|urlencode }}{% endif %}"
+                                        class="countdown-widget"
+                                        data-countdown-root
+                                        data-countdown-mode="widget"
+                                        data-countdown-date="{{ countdown_target_date }}">
+                                        <span class="countdown-widget__shell">
+                                            <span class="countdown-widget__screen">
+                                                <span class="countdown-widget__value" data-countdown-value>
+                                                    {% if countdown_has_target_date %}{{ countdown_days_remaining }}{% else %}--{% endif %}
+                                                </span>
+                                                <span class="countdown-widget__empty" data-countdown-empty>
+                                                    {% if countdown_has_target_date %}{% else %}Venue date not selected{% endif %}
+                                                </span>
+                                            </span>
+                                            <span class="countdown-widget__footer">
+                                                <span class="countdown-widget__label">Days to Go</span>
+                                                <span class="countdown-widget__meta" data-countdown-meta>
+                                                    {% if countdown_has_target_date %}{{ countdown_target_date_display }}{% else %}Select your venue date{% endif %}
+                                                </span>
+                                            </span>
+                                        </span>
+                                    </a>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </section>
+
+                {% if matched_venues %}
+                <section class="vendor-match-results plan-section">
+                    <div class="plan-section-heading">
+                        <div>
+                            <p class="eyebrow">Venue Matches</p>
+                            <h2>Available venue photos for your selected date.</h2>
+                        </div>
+                        <p>{{ matched_vendor_count }} venue{{ matched_vendor_count|pluralize }} available on {{ plan.wedding_date|date:"M d, Y" }}.</p>
+                    </div>
+                    <div class="venue-album-grid">
+                        {% for venue in matched_venues %}
+                        <a href="{% url 'customer_vendor_gallery' venue.vendor_id %}?selected_date={{ plan.wedding_date|date:'Y-m-d' }}{% if current_tab_id %}&tab_id={{ current_tab_id|urlencode }}{% endif %}"
+                            class="venue-album-card" aria-label="Open venue photo album">
+                            <img src="{{ venue.cover_photo_url }}" alt="Available venue cover photo"
+                                class="venue-album-card__image">
+                        </a>
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+
+    {% include "accounts/_support_chat_widget.html" %}
+
+    <script src="{% static 'script.js' %}?v=countdown-live-20260520b"></script>
+</body>
+
+</html>

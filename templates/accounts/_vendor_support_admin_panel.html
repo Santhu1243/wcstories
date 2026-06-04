@@ -1,0 +1,138 @@
+{% if vendor_support_admin_enabled %}
+<section
+    class="dashboard-support-board dashboard-support-board--vendor"
+    id="vendorSupportInboxSection"
+    data-support-admin-panel
+    data-conversation-kind="vendor"
+    data-participant-label="vendor"
+    data-participant-title="Vendor"
+    data-empty-list="No vendor conversations yet."
+    data-empty-thread="Choose a vendor conversation to begin replying."
+    data-select-title="Select a vendor conversation"
+    data-select-copy="Choose a vendor from the list to load their thread."
+    data-list-url="{{ vendor_support_admin_list_url }}"
+    data-detail-url-template="{{ vendor_support_admin_detail_url_template }}"
+    data-send-url-template="{{ vendor_support_admin_send_url_template }}"
+    data-mark-read-url-template="{{ vendor_support_admin_mark_read_url_template }}"
+    data-attachment-max-bytes="{{ support_attachment_max_bytes }}"
+    data-attachment-max-files="{{ support_attachment_max_files }}"
+    data-ws-path="{{ vendor_support_admin_ws_path }}">
+    <div class="dashboard-support-board__csrf" hidden>
+        {% csrf_token %}
+    </div>
+
+    <details class="dashboard-section-dropdown dashboard-section-dropdown--support" open>
+    <summary class="dashboard-section-dropdown__summary">
+        <div>
+            <p class="eyebrow">Vendor Messaging</p>
+            <h2>Vendor chat inbox</h2>
+        </div>
+        <div class="dashboard-support-board__status" data-support-admin-connection>
+            <span class="dashboard-support-board__status-dot"></span>
+            <span data-support-admin-connection-label>Connecting...</span>
+        </div>
+    </summary>
+    <div class="dashboard-section-dropdown__body">
+
+    <div class="dashboard-support-board__layout">
+        <aside class="dashboard-support-board__sidebar">
+            <div class="dashboard-support-board__summary">
+                <div class="dashboard-support-board__metric">
+                    <span>Vendor threads</span>
+                    <strong data-support-admin-thread-count>{{ vendor_support_conversation_count }}</strong>
+                </div>
+                <div class="dashboard-support-board__metric">
+                    <span>Unread</span>
+                    <strong data-support-admin-unread-total>{{ vendor_support_unread_admin_count }}</strong>
+                </div>
+            </div>
+
+            <div class="dashboard-support-board__search">
+                <label class="dashboard-support-board__search-wrap">
+                    <span class="sr-only">Search vendor chats</span>
+                    <input
+                        type="search"
+                        class="dashboard-support-board__search-input"
+                        placeholder="Search business, owner, phone, or email"
+                        autocomplete="off"
+                        data-support-admin-search>
+                    <button
+                        type="button"
+                        class="dashboard-support-board__search-clear is-hidden"
+                        aria-label="Clear vendor chat search"
+                        data-support-admin-search-clear>
+                        &times;
+                    </button>
+                </label>
+                <p class="dashboard-support-board__search-meta" data-support-admin-search-meta></p>
+            </div>
+
+            <div class="dashboard-support-board__list" data-support-admin-list aria-live="polite">
+                <div class="dashboard-support-board__empty is-loading" data-support-admin-list-state>
+                    Loading vendor conversations...
+                </div>
+            </div>
+        </aside>
+
+        <section class="dashboard-support-board__thread">
+            <header class="dashboard-support-board__thread-head" data-support-admin-thread-head>
+                <div class="dashboard-support-board__customer-card">
+                    <div class="dashboard-support-board__avatar" data-support-admin-avatar>V</div>
+                    <div>
+                        <h3 data-support-admin-name>Select a vendor conversation</h3>
+                        <p data-support-admin-email>Choose a vendor from the list to load their thread.</p>
+                    </div>
+                </div>
+                <div class="dashboard-support-board__customer-meta">
+                    <span data-support-admin-phone></span>
+                    <span data-support-admin-license></span>
+                </div>
+            </header>
+
+            <div class="dashboard-support-board__messages" data-support-admin-messages aria-live="polite">
+                <div class="dashboard-support-board__empty" data-support-admin-thread-state>
+                    No vendor conversation selected yet.
+                </div>
+            </div>
+
+            <form
+                class="dashboard-support-board__composer"
+                data-support-admin-form
+                data-support-dropzone
+                data-attachment-max-bytes="{{ support_attachment_max_bytes }}"
+                data-attachment-max-files="{{ support_attachment_max_files }}">
+                <input type="hidden" data-support-admin-active-id value="">
+                <div class="support-attachment-tray" data-support-attachment-tray aria-live="polite"></div>
+                <p class="support-upload-status" data-support-upload-status aria-live="polite"></p>
+                <label class="support-attachment-button" title="Attach files">
+                    <span class="sr-only">Attach files</span>
+                    <input
+                        type="file"
+                        name="attachments"
+                        accept="{{ support_attachment_accept }}"
+                        multiple
+                        data-support-attachment-input>
+                    <span aria-hidden="true">
+                        <svg viewBox="0 0 24 24" role="presentation">
+                            <path d="M7.5 12.2 13 6.7a3.2 3.2 0 0 1 4.5 4.5l-7.2 7.2a4.6 4.6 0 0 1-6.5-6.5l7.7-7.7"></path>
+                        </svg>
+                    </span>
+                </label>
+                <label class="dashboard-support-board__input-wrap">
+                    <span class="sr-only">Reply to vendor</span>
+                    <input
+                        type="text"
+                        name="message"
+                        maxlength="2000"
+                        class="dashboard-support-board__input"
+                        placeholder="Reply to vendor..."
+                        data-support-admin-input>
+                </label>
+                <button type="submit" class="btn btn-primary btn-inline" data-support-admin-send>Send Reply</button>
+            </form>
+        </section>
+    </div>
+    </div>
+    </details>
+</section>
+{% endif %}

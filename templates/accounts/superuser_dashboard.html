@@ -1,0 +1,1068 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Superuser Dashboard</title>
+<link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+
+<body class="wedding-body super-admin-body">
+
+<main class="dashboard-shell dashboard-shell--refined">
+<section class="dashboard-hero dashboard-hero--refined">
+<div class="dashboard-hero__copy">
+<p class="eyebrow">Super Admin Workspace</p>
+<h1>Control customer and vendor access from one calm, focused dashboard.</h1>
+<details class="dashboard-dropdown dashboard-nav-dropdown dashboard-quicknav">
+<summary class="dashboard-dropdown__summary">
+<span>Jump to section</span>
+<span class="dashboard-dropdown__chevron" aria-hidden="true"></span>
+</summary>
+<nav class="dashboard-dropdown__menu" aria-label="Dashboard sections">
+<a href="#customersSection" class="wc-admin-navlink">Customers</a>
+<a href="#vendorsSection" class="wc-admin-navlink">Vendors</a>
+<a href="#storiesSection" class="wc-admin-navlink">Stories</a>
+<a href="#supportInboxSection" class="wc-admin-navlink">Support Inbox</a>
+<a href="#vendorSupportInboxSection" class="wc-admin-navlink">Vendor Inbox</a>
+<a href="#giftingProductsSection" class="wc-admin-navlink">Gifting Catalog</a>
+<a href="#plansSection" class="wc-admin-navlink">Wedding Plans</a>
+</nav>
+</details>
+</div>
+<div class="dashboard-hero__actions">
+<details class="dashboard-dropdown dashboard-account-dropdown">
+<summary class="dashboard-dropdown__summary">
+<span>Account</span>
+<span class="dashboard-dropdown__chevron" aria-hidden="true"></span>
+</summary>
+<div class="dashboard-dropdown__menu dashboard-dropdown__menu--right">
+<span class="dashboard-dropdown__label">{{ name }}</span>
+<form method="post" action="{% url 'logout' %}" class="dashboard-inline-auth-form">
+{% csrf_token %}
+<input type="hidden" name="tab_id" value="{{ current_tab_id }}">
+<button type="submit" class="btn btn-secondary btn-inline">Log out</button>
+</form>
+</div>
+</details>
+</div>
+</section>
+
+{% if messages %}
+<section class="dashboard-flash-stack">
+{% for message in messages %}
+<div class="{% if message.tags == 'success' %}form-success{% else %}form-error{% endif %}">{{ message }}</div>
+{% endfor %}
+</section>
+{% endif %}
+
+<section class="dashboard-overview">
+<article class="overview-card overview-card--customers">
+<span class="overview-card__label">Customers</span>
+<strong>{{ customer_count }}</strong>
+<p>{{ pending_customer_count }} waiting for approval</p>
+</article>
+<article class="overview-card overview-card--vendors">
+<span class="overview-card__label">Vendors</span>
+<strong>{{ vendor_count }}</strong>
+<p>{{ pending_vendor_count }} waiting for approval</p>
+</article>
+<article class="overview-card overview-card--stories">
+<span class="overview-card__label">Stories</span>
+<strong>{{ story_count }}</strong>
+<p>Visible on the customer welcome page</p>
+</article>
+<article class="overview-card overview-card--plans">
+<span class="overview-card__label">Wedding Plans</span>
+<strong>{{ plan_count }}</strong>
+<p>Saved planning submissions</p>
+</article>
+<article class="overview-card overview-card--catalog">
+<span class="overview-card__label">Gifting Products</span>
+<strong>{{ gifting_product_count }}</strong>
+<p>Catalog items ready for customization</p>
+</article>
+<article class="overview-card overview-card--support">
+<span class="overview-card__label">Support Threads</span>
+<strong>{{ support_conversation_count }}</strong>
+<p>{{ support_unread_count }} unread customer message{{ support_unread_count|pluralize }}</p>
+</article>
+<article class="overview-card overview-card--support">
+<span class="overview-card__label">Vendor Threads</span>
+<strong>{{ vendor_support_conversation_count }}</strong>
+<p>{{ vendor_support_unread_admin_count }} unread vendor message{{ vendor_support_unread_admin_count|pluralize }}</p>
+</article>
+</section>
+
+
+
+<article class="dashboard-surface dashboard-surface--compact" id="storiesSection">
+<details class="dashboard-section-dropdown" open>
+<summary class="dashboard-section-dropdown__summary">
+<div>
+<p class="eyebrow">Landing Page Stories</p>
+<h2>Customer Stories</h2>
+</div>
+<span class="dashboard-section-dropdown__count">{{ story_count }} story{{ story_count|pluralize }}</span>
+</summary>
+<div class="dashboard-section-dropdown__body">
+<details class="dashboard-dropdown dashboard-control-dropdown">
+<summary class="dashboard-dropdown__summary">
+<span>Story controls</span>
+<span class="dashboard-dropdown__chevron" aria-hidden="true"></span>
+</summary>
+<div class="dashboard-dropdown__menu dashboard-dropdown__menu--right">
+<button type="button" class="btn btn-light btn-inline" data-open-dashboard-modal="storyCrudModal">Add Story</button>
+</div>
+</details>
+
+<form method="get" action="{% url 'superuser_dashboard' %}#storiesSection" class="dashboard-module-search" data-dashboard-module-search>
+{% if current_tab_id %}<input type="hidden" name="tab_id" value="{{ current_tab_id }}">{% endif %}
+<label class="dashboard-module-search__field">
+<span class="sr-only">Search customer stories</span>
+<input type="search" name="stories_q" value="{{ stories_search_query }}" placeholder="Search stories by title, ID, customer, category, or keyword" autocomplete="off" data-dashboard-search-input>
+<button type="button" class="dashboard-module-search__clear {% if not stories_search_query %}is-hidden{% endif %}" aria-label="Clear stories search" data-dashboard-module-search-clear>&times;</button>
+</label>
+<button type="submit" class="btn btn-light btn-inline">Search</button>
+{% if stories_search_query %}<a href="{{ stories_reset_url }}" class="btn btn-light btn-inline">Reset</a>{% endif %}
+</form>
+
+<div class="surface-meta">
+<span class="surface-pill">Stories: {{ story_count }}</span>
+{% if stories_search_query %}<span class="surface-pill">{{ stories_result_count }} match{{ stories_result_count|pluralize }} for "{{ stories_search_query }}"</span>{% endif %}
+<span class="surface-pill">Displayed in landing carousel</span>
+</div>
+
+{% if stories %}
+<div class="dashboard-story-preview-list">
+{% for story in stories %}
+<article class="dashboard-story-preview" data-dashboard-search-item data-search-text="{{ story.id }} {{ story.title }} {{ story.description }} {{ story.customer_name }} {{ story.category }} {{ story.get_category_display }}">
+<div class="dashboard-story-preview__media">
+{% if story.image %}
+<img src="{{ story.image.url }}" alt="{{ story.title }}">
+{% else %}
+<div class="dashboard-story-preview__placeholder">{{ story.title|slice:":1"|upper }}</div>
+{% endif %}
+</div>
+<div class="dashboard-story-preview__body">
+<span class="dashboard-story-preview__category">{{ story.get_category_display }}</span>
+<h3>{{ story.title }}</h3>
+<p>{{ story.description|truncatechars:140 }}</p>
+{% if story.customer_name %}
+<span class="dashboard-story-preview__meta">{{ story.customer_name }}</span>
+{% endif %}
+<div class="dashboard-story-preview__actions">
+<details class="dashboard-dropdown dashboard-action-dropdown">
+<summary class="dashboard-dropdown__summary">
+<span>Actions</span>
+<span class="dashboard-dropdown__chevron" aria-hidden="true"></span>
+</summary>
+<div class="dashboard-dropdown__menu dashboard-dropdown__menu--right">
+<a href="{% url 'superuser_dashboard' %}?story_edit={{ story.id }}{% if current_tab_id %}&tab_id={{ current_tab_id }}{% endif %}#storiesSection" class="btn btn-light btn-inline btn-small">Edit</a>
+<form method="post" class="dashboard-inline-form" data-confirm-form="Delete story {{ story.title }}?">
+{% csrf_token %}
+<input type="hidden" name="dashboard_action" value="story_delete">
+<input type="hidden" name="record_id" value="{{ story.id }}">
+<input type="hidden" name="tab_id" value="{{ current_tab_id }}">
+<button type="submit" class="btn btn-danger btn-inline btn-small">Delete</button>
+</form>
+</div>
+</details>
+</div>
+</div>
+</article>
+{% endfor %}
+</div>
+{% if stories_page.paginator.num_pages > 1 %}
+<nav class="dashboard-pagination" aria-label="Customer stories pages">
+{% for page_link in stories_pagination_links %}
+{% if page_link.is_gap %}
+<span class="dashboard-pagination__gap">...</span>
+{% elif page_link.is_current %}
+<span class="dashboard-pagination__link is-current">{{ page_link.number }}</span>
+{% else %}
+<a href="{{ page_link.url }}" class="dashboard-pagination__link">{{ page_link.number }}</a>
+{% endif %}
+{% endfor %}
+</nav>
+{% endif %}
+{% else %}
+<div class="empty-state">
+{% if stories_search_query %}
+<h3>No stories found</h3>
+<p>No customer stories match "{{ stories_search_query }}".</p>
+<a href="{{ stories_reset_url }}" class="btn btn-light btn-inline">Reset Search</a>
+{% else %}
+<h3>No stories published yet</h3>
+<p>Customer stories will show up here once they are added to the platform.</p>
+<button type="button" class="btn btn-primary btn-inline" data-open-dashboard-modal="storyCrudModal">Add Story</button>
+{% endif %}
+</div>
+{% endif %}
+</div>
+</details>
+</article>
+
+{% include "accounts/_support_admin_panel.html" %}
+
+<section class="dashboard-split">
+<article class="dashboard-surface" id="customersSection">
+<details class="dashboard-section-dropdown" open>
+<summary class="dashboard-section-dropdown__summary">
+<div>
+<p class="eyebrow">Customer Information</p>
+<h2>Customer Overview</h2>
+</div>
+<span class="dashboard-section-dropdown__count">{{ customer_count }} customer{{ customer_count|pluralize }}</span>
+</summary>
+<div class="dashboard-section-dropdown__body">
+<details class="dashboard-dropdown dashboard-control-dropdown">
+<summary class="dashboard-dropdown__summary">
+<span>Customer controls</span>
+<span class="dashboard-dropdown__chevron" aria-hidden="true"></span>
+</summary>
+<div class="dashboard-dropdown__menu dashboard-dropdown__menu--right">
+<button type="button" class="btn btn-light btn-inline" data-open-dashboard-modal="customerCrudModal">Add Customer</button>
+</div>
+</details>
+
+<form method="get" action="{% url 'superuser_dashboard' %}#customersSection" class="dashboard-module-search" data-dashboard-module-search>
+{% if current_tab_id %}<input type="hidden" name="tab_id" value="{{ current_tab_id }}">{% endif %}
+<label class="dashboard-module-search__field">
+<span class="sr-only">Search customers</span>
+<input type="search" name="customers_q" value="{{ customers_search_query }}" placeholder="Search customers by name, ID, email, phone, license, or status" autocomplete="off" data-dashboard-search-input>
+<button type="button" class="dashboard-module-search__clear {% if not customers_search_query %}is-hidden{% endif %}" aria-label="Clear customers search" data-dashboard-module-search-clear>&times;</button>
+</label>
+<button type="submit" class="btn btn-light btn-inline">Search</button>
+{% if customers_search_query %}<a href="{{ customers_reset_url }}" class="btn btn-light btn-inline">Reset</a>{% endif %}
+</form>
+
+<div class="surface-meta">
+<span class="surface-pill">Total: {{ customer_count }}</span>
+<span class="surface-pill surface-pill--pending">Pending: {{ pending_customer_count }}</span>
+{% if customers_search_query %}<span class="surface-pill">{{ customers_result_count }} match{{ customers_result_count|pluralize }} for "{{ customers_search_query }}"</span>{% endif %}
+</div>
+
+{% if customers %}
+<div class="dashboard-table-wrap dashboard-table-wrap--refined">
+<table class="dashboard-table dashboard-table--refined">
+<thead>
+<tr>
+<th>Name</th>
+<th>Contact</th>
+<th>License</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody>
+{% for customer in customers %}
+<tr class="dashboard-row-action" data-dashboard-search-item data-search-text="{{ customer.id }} {{ customer.name }} {{ customer.email }} {{ customer.phone }} {{ customer.license_number }} {{ customer.status }} {{ customer.get_status_display }}" data-entity-open data-entity-type="Customer" data-entity-title="{{ customer.name }}" data-entity-subtitle="{{ customer.email }}" data-entity-license="{{ customer.license_number }}" data-entity-status="{{ customer.get_status_display }}" data-entity-extra="Phone: {{ customer.phone }}">
+<td>
+<div class="entity-main">{{ customer.name }}</div>
+<div class="entity-sub">Joined {{ customer.created_at|date:"M d, Y" }}</div>
+</td>
+<td>
+<div class="entity-main">{{ customer.email }}</div>
+<div class="entity-sub">{{ customer.phone }}</div>
+</td>
+<td><span class="entity-code">{{ customer.license_number }}</span></td>
+<td><span class="status-pill status-pill--{{ customer.status }}">{{ customer.get_status_display }}</span></td>
+<td>
+<div class="dashboard-table-actions">
+<details class="dashboard-dropdown dashboard-action-dropdown">
+<summary class="dashboard-dropdown__summary" data-row-action-button>
+<span>Actions</span>
+<span class="dashboard-dropdown__chevron" aria-hidden="true"></span>
+</summary>
+<div class="dashboard-dropdown__menu dashboard-dropdown__menu--right">
+<a href="{% url 'superuser_dashboard' %}?customer_edit={{ customer.id }}{% if current_tab_id %}&tab_id={{ current_tab_id }}{% endif %}" class="btn btn-light btn-inline btn-small" data-row-action-button>Edit</a>
+<form method="post" class="dashboard-inline-form" data-confirm-form="Delete customer {{ customer.name }}?">
+{% csrf_token %}
+<input type="hidden" name="dashboard_action" value="customer_delete">
+<input type="hidden" name="record_id" value="{{ customer.id }}">
+<input type="hidden" name="tab_id" value="{{ current_tab_id }}">
+<button type="submit" class="btn btn-danger btn-inline btn-small" data-row-action-button>Delete</button>
+</form>
+</div>
+</details>
+</div>
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% if customers_page.paginator.num_pages > 1 %}
+<nav class="dashboard-pagination" aria-label="Customer pages">
+{% for page_link in customers_pagination_links %}
+{% if page_link.is_gap %}
+<span class="dashboard-pagination__gap">...</span>
+{% elif page_link.is_current %}
+<span class="dashboard-pagination__link is-current">{{ page_link.number }}</span>
+{% else %}
+<a href="{{ page_link.url }}" class="dashboard-pagination__link">{{ page_link.number }}</a>
+{% endif %}
+{% endfor %}
+</nav>
+{% endif %}
+<p class="dashboard-help">Create, review, update, and delete customer records directly from this dashboard.</p>
+{% else %}
+<div class="empty-state">
+{% if customers_search_query %}
+<h3>No customers found</h3>
+<p>No customer records match "{{ customers_search_query }}".</p>
+<a href="{{ customers_reset_url }}" class="btn btn-light btn-inline">Reset Search</a>
+{% else %}
+<h3>No customers yet</h3>
+<p>Customer records will appear here as soon as users register.</p>
+{% endif %}
+</div>
+{% endif %}
+</div>
+</details>
+</article>
+
+<article class="dashboard-surface" id="vendorsSection">
+<details class="dashboard-section-dropdown" open>
+<summary class="dashboard-section-dropdown__summary">
+<div>
+<p class="eyebrow">Vendor Information</p>
+<h2>Vendor Overview</h2>
+</div>
+<span class="dashboard-section-dropdown__count">{{ vendor_count }} vendor{{ vendor_count|pluralize }}</span>
+</summary>
+<div class="dashboard-section-dropdown__body">
+<details class="dashboard-dropdown dashboard-control-dropdown">
+<summary class="dashboard-dropdown__summary">
+<span>Vendor controls</span>
+<span class="dashboard-dropdown__chevron" aria-hidden="true"></span>
+</summary>
+<div class="dashboard-dropdown__menu dashboard-dropdown__menu--right">
+<button type="button" class="btn btn-light btn-inline" data-open-dashboard-modal="vendorCrudModal">Add Vendor</button>
+</div>
+</details>
+
+<form method="get" action="{% url 'superuser_dashboard' %}#vendorsSection" class="dashboard-module-search" data-dashboard-module-search>
+{% if current_tab_id %}<input type="hidden" name="tab_id" value="{{ current_tab_id }}">{% endif %}
+<label class="dashboard-module-search__field">
+<span class="sr-only">Search vendors</span>
+<input type="search" name="vendors_q" value="{{ vendors_search_query }}" placeholder="Search vendors by business, owner, ID, email, phone, license, or status" autocomplete="off" data-dashboard-search-input>
+<button type="button" class="dashboard-module-search__clear {% if not vendors_search_query %}is-hidden{% endif %}" aria-label="Clear vendors search" data-dashboard-module-search-clear>&times;</button>
+</label>
+<button type="submit" class="btn btn-light btn-inline">Search</button>
+{% if vendors_search_query %}<a href="{{ vendors_reset_url }}" class="btn btn-light btn-inline">Reset</a>{% endif %}
+</form>
+
+<div class="surface-meta">
+<span class="surface-pill">Total: {{ vendor_count }}</span>
+<span class="surface-pill surface-pill--pending">Pending: {{ pending_vendor_count }}</span>
+{% if vendors_search_query %}<span class="surface-pill">{{ vendors_result_count }} match{{ vendors_result_count|pluralize }} for "{{ vendors_search_query }}"</span>{% endif %}
+</div>
+
+{% if vendors %}
+<div class="dashboard-table-wrap dashboard-table-wrap--refined">
+<table class="dashboard-table dashboard-table--refined">
+<thead>
+<tr>
+<th>Business</th>
+<th>Owner / Email</th>
+<th>License</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody>
+{% for vendor in vendors %}
+<tr class="dashboard-row-action" data-dashboard-search-item data-search-text="{{ vendor.id }} {{ vendor.business_name }} {{ vendor.owner_name }} {{ vendor.email }} {{ vendor.phone }} {{ vendor.license_number }} {{ vendor.subscription_id }} {{ vendor.status }} {{ vendor.get_status_display }}" data-entity-open data-entity-type="Vendor" data-entity-title="{{ vendor.business_name }}" data-entity-subtitle="{{ vendor.owner_name }}" data-entity-license="{{ vendor.license_number }}" data-entity-status="{{ vendor.get_status_display }}" data-entity-extra="Email: {{ vendor.email }} | Phone: {{ vendor.phone }}">
+<td>
+<div class="entity-main">{{ vendor.business_name }}</div>
+<div class="entity-sub">Joined {{ vendor.created_at|date:"M d, Y" }}</div>
+</td>
+<td>
+<div class="entity-main">{{ vendor.owner_name }}</div>
+<div class="entity-sub">{{ vendor.email }}</div>
+</td>
+<td><span class="entity-code">{{ vendor.license_number }}</span></td>
+<td><span class="status-pill status-pill--{{ vendor.status }}">{{ vendor.get_status_display }}</span></td>
+<td>
+<div class="dashboard-table-actions">
+<details class="dashboard-dropdown dashboard-action-dropdown">
+<summary class="dashboard-dropdown__summary" data-row-action-button>
+<span>Actions</span>
+<span class="dashboard-dropdown__chevron" aria-hidden="true"></span>
+</summary>
+<div class="dashboard-dropdown__menu dashboard-dropdown__menu--right">
+<a href="{% url 'superuser_dashboard' %}?vendor_edit={{ vendor.id }}{% if current_tab_id %}&tab_id={{ current_tab_id }}{% endif %}" class="btn btn-light btn-inline btn-small" data-row-action-button>Edit</a>
+<form method="post" class="dashboard-inline-form" data-confirm-form="Delete vendor {{ vendor.business_name }}?">
+{% csrf_token %}
+<input type="hidden" name="dashboard_action" value="vendor_delete">
+<input type="hidden" name="record_id" value="{{ vendor.id }}">
+<input type="hidden" name="tab_id" value="{{ current_tab_id }}">
+<button type="submit" class="btn btn-danger btn-inline btn-small" data-row-action-button>Delete</button>
+</form>
+</div>
+</details>
+</div>
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% if vendors_page.paginator.num_pages > 1 %}
+<nav class="dashboard-pagination" aria-label="Vendor pages">
+{% for page_link in vendors_pagination_links %}
+{% if page_link.is_gap %}
+<span class="dashboard-pagination__gap">...</span>
+{% elif page_link.is_current %}
+<span class="dashboard-pagination__link is-current">{{ page_link.number }}</span>
+{% else %}
+<a href="{{ page_link.url }}" class="dashboard-pagination__link">{{ page_link.number }}</a>
+{% endif %}
+{% endfor %}
+</nav>
+{% endif %}
+<p class="dashboard-help">Create, review, update, and delete vendor records directly from this dashboard.</p>
+{% else %}
+<div class="empty-state">
+{% if vendors_search_query %}
+<h3>No vendors found</h3>
+<p>No vendor records match "{{ vendors_search_query }}".</p>
+<a href="{{ vendors_reset_url }}" class="btn btn-light btn-inline">Reset Search</a>
+{% else %}
+<h3>No vendors yet</h3>
+<p>Vendor records will appear here as soon as users register.</p>
+{% endif %}
+</div>
+{% endif %}
+</div>
+</details>
+</article>
+</section>
+
+{% include "accounts/_vendor_support_admin_panel.html" %}
+
+<section class="dashboard-plan-section">
+<article class="dashboard-surface" id="giftingProductsSection">
+<details class="dashboard-section-dropdown" open>
+<summary class="dashboard-section-dropdown__summary">
+<div>
+<p class="eyebrow">Gifting Products</p>
+<h2>Product Catalog</h2>
+</div>
+<span class="dashboard-section-dropdown__count">{{ gifting_product_count }} product{{ gifting_product_count|pluralize }}</span>
+</summary>
+<div class="dashboard-section-dropdown__body">
+<details class="dashboard-dropdown dashboard-control-dropdown">
+<summary class="dashboard-dropdown__summary">
+<span>Product controls</span>
+<span class="dashboard-dropdown__chevron" aria-hidden="true"></span>
+</summary>
+<div class="dashboard-dropdown__menu dashboard-dropdown__menu--right">
+<button type="button" class="btn btn-light btn-inline" data-open-dashboard-modal="giftingProductCrudModal">Add Product</button>
+</div>
+</details>
+
+<form method="get" action="{% url 'superuser_dashboard' %}#giftingProductsSection" class="dashboard-module-search" data-dashboard-module-search>
+{% if current_tab_id %}<input type="hidden" name="tab_id" value="{{ current_tab_id }}">{% endif %}
+<label class="dashboard-module-search__field">
+<span class="sr-only">Search product catalog</span>
+<input type="search" name="products_q" value="{{ gifting_products_search_query }}" placeholder="Search products by name, ID, price, MOQ, image keyword, or status" autocomplete="off" data-dashboard-search-input>
+<button type="button" class="dashboard-module-search__clear {% if not gifting_products_search_query %}is-hidden{% endif %}" aria-label="Clear product search" data-dashboard-module-search-clear>&times;</button>
+</label>
+<button type="submit" class="btn btn-light btn-inline">Search</button>
+{% if gifting_products_search_query %}<a href="{{ gifting_products_reset_url }}" class="btn btn-light btn-inline">Reset</a>{% endif %}
+</form>
+
+<div class="surface-meta">
+<span class="surface-pill">Products: {{ gifting_product_count }}</span>
+{% if gifting_products_search_query %}<span class="surface-pill">{{ gifting_products_result_count }} match{{ gifting_products_result_count|pluralize }} for "{{ gifting_products_search_query }}"</span>{% endif %}
+</div>
+
+{% if gifting_products %}
+<div class="dashboard-table-wrap dashboard-table-wrap--refined">
+<table class="dashboard-table dashboard-table--refined dashboard-table--gifting">
+<thead>
+<tr>
+<th>Product</th>
+<th>Price</th>
+<th>MOQ</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody>
+{% for product in gifting_products %}
+<tr data-dashboard-search-item data-search-text="{{ product.id }} {{ product.name }} {{ product.price }} {{ product.minimum_order_quantity }} {% if product.is_active %}active visible{% else %}hidden inactive disabled{% endif %}">
+<td>
+<div class="dashboard-product-cell">
+{% with image_url=product.display_image_url %}
+{% if image_url %}
+<img src="{{ image_url }}" alt="{{ product.name }}" class="dashboard-product-thumb">
+{% endif %}
+{% endwith %}
+<div>
+<div class="entity-main">{{ product.name }}</div>
+<div class="entity-sub">{{ product.catalog_images.all|length }} image{{ product.catalog_images.all|length|pluralize }} | Updated {{ product.updated_at|date:"M d, Y" }}</div>
+</div>
+</div>
+</td>
+<td><span class="entity-main">INR {{ product.price }}</span></td>
+<td><span class="entity-main">{{ product.minimum_order_quantity }}</span></td>
+<td><span class="status-pill {% if product.is_active %}status-pill--active{% else %}status-pill--disabled{% endif %}">{% if product.is_active %}Active{% else %}Hidden{% endif %}</span></td>
+<td>
+<div class="dashboard-table-actions">
+<details class="dashboard-dropdown dashboard-action-dropdown">
+<summary class="dashboard-dropdown__summary" data-row-action-button>
+<span>Actions</span>
+<span class="dashboard-dropdown__chevron" aria-hidden="true"></span>
+</summary>
+<div class="dashboard-dropdown__menu dashboard-dropdown__menu--right">
+<a href="{% url 'superuser_dashboard' %}?gifting_product_edit={{ product.id }}{% if current_tab_id %}&tab_id={{ current_tab_id }}{% endif %}" class="btn btn-light btn-inline btn-small" data-row-action-button>Edit</a>
+<form method="post" class="dashboard-inline-form" data-confirm-form="Delete gifting product {{ product.name }}?">
+{% csrf_token %}
+<input type="hidden" name="dashboard_action" value="gifting_product_delete">
+<input type="hidden" name="record_id" value="{{ product.id }}">
+<input type="hidden" name="tab_id" value="{{ current_tab_id }}">
+<button type="submit" class="btn btn-danger btn-inline btn-small" data-row-action-button>Delete</button>
+</form>
+</div>
+</details>
+</div>
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% if gifting_products_page.paginator.num_pages > 1 %}
+<nav class="dashboard-pagination" aria-label="Product catalog pages">
+{% for page_link in gifting_products_pagination_links %}
+{% if page_link.is_gap %}
+<span class="dashboard-pagination__gap">...</span>
+{% elif page_link.is_current %}
+<span class="dashboard-pagination__link is-current">{{ page_link.number }}</span>
+{% else %}
+<a href="{{ page_link.url }}" class="dashboard-pagination__link">{{ page_link.number }}</a>
+{% endif %}
+{% endfor %}
+</nav>
+{% endif %}
+<p class="dashboard-help">Manage product images, names, pricing, minimum order quantities, and visibility for the customer gifting tool.</p>
+{% else %}
+<div class="empty-state">
+{% if gifting_products_search_query %}
+<h3>No products found</h3>
+<p>No product catalog records match "{{ gifting_products_search_query }}".</p>
+<a href="{{ gifting_products_reset_url }}" class="btn btn-light btn-inline">Reset Search</a>
+{% else %}
+<h3>No gifting products yet</h3>
+<p>Add a product to make it available on the customer gifting page.</p>
+{% endif %}
+</div>
+{% endif %}
+</div>
+</details>
+</article>
+</section>
+
+<section class="dashboard-plan-section">
+<article class="dashboard-surface" id="plansSection">
+<details class="dashboard-section-dropdown" open>
+<summary class="dashboard-section-dropdown__summary">
+<div>
+<p class="eyebrow">Planning Records</p>
+<h2>Customer Plan Table</h2>
+</div>
+<span class="dashboard-section-dropdown__count">{{ plan_count }} saved plan{{ plan_count|pluralize }}</span>
+</summary>
+<div class="dashboard-section-dropdown__body">
+
+<form method="get" action="{% url 'superuser_dashboard' %}#plansSection" class="dashboard-module-search" data-dashboard-module-search>
+{% if current_tab_id %}<input type="hidden" name="tab_id" value="{{ current_tab_id }}">{% endif %}
+<label class="dashboard-module-search__field">
+<span class="sr-only">Search customer plans</span>
+<input type="search" name="plans_q" value="{{ plans_search_query }}" placeholder="Search plans by customer, ID, email, phone, location, date, vendor, theme, or keyword" autocomplete="off" data-dashboard-search-input>
+<button type="button" class="dashboard-module-search__clear {% if not plans_search_query %}is-hidden{% endif %}" aria-label="Clear plan search" data-dashboard-module-search-clear>&times;</button>
+</label>
+<button type="submit" class="btn btn-light btn-inline">Search</button>
+{% if plans_search_query %}<a href="{{ plans_reset_url }}" class="btn btn-light btn-inline">Reset</a>{% endif %}
+</form>
+
+<div class="surface-meta">
+<span class="surface-pill">Saved Plans: {{ plan_count }}</span>
+{% if plans_search_query %}<span class="surface-pill">{{ plans_result_count }} match{{ plans_result_count|pluralize }} for "{{ plans_search_query }}"</span>{% endif %}
+</div>
+
+{% if plans %}
+<div class="dashboard-table-wrap dashboard-table-wrap--refined">
+<table class="dashboard-table dashboard-table--refined dashboard-table--plans">
+<thead>
+<tr>
+<th>Customer</th>
+<th>Contact</th>
+<th>Wedding Details</th>
+<th>Venue &amp; Stay</th>
+<th>Food &amp; Service</th>
+<th>Vendors &amp; Theme</th>
+<th>Notes</th>
+<th>Updated</th>
+</tr>
+</thead>
+<tbody>
+{% for plan in plans %}
+<tr class="dashboard-row-action" data-dashboard-search-item data-search-text="{{ plan.id }} {{ plan.customer.name }} {{ plan.customer.email }} {{ plan.customer.phone }} {{ plan.customer.license_number }} {{ plan.wedding_date|date:'M d, Y' }} {{ plan.selected_wedding_dates_display_text }} {{ plan.location }} {{ plan.get_wedding_type_display }} {{ plan.get_number_of_guests_display }} {{ plan.get_number_of_event_days_display }} {{ plan.wedding_events_display_text }} {{ plan.venue_requirements_display_text }} {{ plan.custom_venue }} {{ plan.get_room_requirements_display }} {{ plan.get_food_preference_display }} {{ plan.cuisine_preferences_display_text }} {{ plan.get_service_type_display }} {{ plan.vendor_requirements_display_text }} {{ plan.style_themes_display_text }} {{ plan.special_requirements }}" data-entity-open data-entity-type="Customer Plan" data-entity-title="{{ plan.customer.name }}" data-entity-subtitle="{{ plan.customer.email }}" data-entity-license="{{ plan.customer.license_number }}" data-entity-status="Updated {{ plan.updated_at|date:'M d, Y' }}" data-entity-extra="Wedding dates: {% if plan.selected_wedding_dates_display_text %}{{ plan.selected_wedding_dates_display_text }}{% else %}{{ plan.wedding_date|date:'M d, Y' }}{% endif %} | Location: {{ plan.location }} | Events: {{ plan.wedding_events_display_text|default:'Not specified' }}">
+<td>
+<div class="entity-main">{{ plan.customer.name }}</div>
+<div class="entity-sub">{{ plan.customer.license_number }}</div>
+</td>
+<td>
+<div class="entity-main">{{ plan.customer.email }}</div>
+<div class="entity-sub">{{ plan.customer.phone }}</div>
+</td>
+<td>
+<div class="plan-cell-stack">
+<span><strong>Primary Date:</strong> {{ plan.wedding_date|date:"M d, Y" }}</span>
+<span><strong>Selected Dates:</strong> {% if plan.selected_wedding_dates_display_text %}{{ plan.selected_wedding_dates_display_text }}{% else %}{{ plan.wedding_date|date:"M d, Y" }}{% endif %}</span>
+<span><strong>Location:</strong> {{ plan.location }}</span>
+<span><strong>Type:</strong> {{ plan.get_wedding_type_display|default:"-" }}</span>
+<span><strong>Guests:</strong> {{ plan.get_number_of_guests_display|default:"-" }}</span>
+<span><strong>Days:</strong> {{ plan.get_number_of_event_days_display|default:"-" }}</span>
+<span><strong>Events:</strong> {{ plan.wedding_events_display_text|default:"-" }}</span>
+</div>
+</td>
+<td>
+<div class="plan-cell-stack">
+<span><strong>Venue:</strong> {{ plan.venue_requirements_display_text|default:"-" }}</span>
+<span><strong>Custom Venue:</strong> {{ plan.custom_venue|default:"-" }}</span>
+<span><strong>Rooms:</strong> {{ plan.get_room_requirements_display|default:"-" }}</span>
+</div>
+</td>
+<td>
+<div class="plan-cell-stack">
+<span><strong>Food:</strong> {{ plan.get_food_preference_display|default:"-" }}</span>
+<span><strong>Cuisines:</strong> {{ plan.cuisine_preferences_display_text|default:"-" }}</span>
+<span><strong>Service:</strong> {{ plan.get_service_type_display|default:"-" }}</span>
+</div>
+</td>
+<td>
+<div class="plan-cell-stack">
+<span><strong>Vendors:</strong> {{ plan.vendor_requirements_display_text|default:"-" }}</span>
+<span><strong>Theme:</strong> {{ plan.style_themes_display_text|default:"-" }}</span>
+</div>
+</td>
+<td class="plan-notes-cell">{{ plan.special_requirements|default:"-" }}</td>
+<td>
+<div class="plan-cell-stack">
+<span>{{ plan.updated_at|date:"M d, Y" }}</span>
+<span class="entity-sub">{{ plan.updated_at|time:"g:i A" }}</span>
+</div>
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% if plans_page.paginator.num_pages > 1 %}
+<nav class="dashboard-pagination" aria-label="Customer plan pages">
+{% for page_link in plans_pagination_links %}
+{% if page_link.is_gap %}
+<span class="dashboard-pagination__gap">...</span>
+{% elif page_link.is_current %}
+<span class="dashboard-pagination__link is-current">{{ page_link.number }}</span>
+{% else %}
+<a href="{{ page_link.url }}" class="dashboard-pagination__link">{{ page_link.number }}</a>
+{% endif %}
+{% endfor %}
+</nav>
+{% endif %}
+<p class="dashboard-help">Every saved wedding brief is shown here with customer identity, contact information, and the full set of submitted planning details.</p>
+{% else %}
+<div class="empty-state">
+{% if plans_search_query %}
+<h3>No customer plans found</h3>
+<p>No wedding plan records match "{{ plans_search_query }}".</p>
+<a href="{{ plans_reset_url }}" class="btn btn-light btn-inline">Reset Search</a>
+{% else %}
+<h3>No customer plans yet</h3>
+<p>Plans will appear here as soon as customers submit the wedding planner form.</p>
+{% endif %}
+</div>
+{% endif %}
+</div>
+</details>
+</article>
+</section>
+</main>
+
+<div id="storyCrudModal" class="dashboard-modal {% if story_form.errors or story_form.non_field_errors or story_form_mode == 'story_update' %}dashboard-modal--visible{% endif %}">
+<div class="dashboard-modal__backdrop" data-close-dashboard-modal></div>
+<div class="dashboard-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="storyCrudModalTitle">
+<button type="button" class="dashboard-modal__close" aria-label="Close story form" data-close-dashboard-modal>&times;</button>
+<div class="surface-header surface-header--form">
+<div>
+<p class="eyebrow">Story CRUD</p>
+<h2 id="storyCrudModalTitle">{% if story_form_mode == 'story_update' %}Edit Story{% else %}Add Story{% endif %}</h2>
+</div>
+{% if story_form_mode == 'story_update' %}
+<a href="{% url 'superuser_dashboard' %}{% if current_tab_id %}?tab_id={{ current_tab_id }}{% endif %}#storiesSection" class="btn btn-light btn-inline">Reset</a>
+{% endif %}
+</div>
+
+{% if story_form.non_field_errors %}
+<div class="form-error">
+{% for error in story_form.non_field_errors %}
+<div>{{ error }}</div>
+{% endfor %}
+</div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="planner-form dashboard-crud-form">
+{% csrf_token %}
+<input type="hidden" name="dashboard_action" value="{{ story_form_mode }}">
+<input type="hidden" name="record_id" value="{{ story_form_record_id }}">
+<input type="hidden" name="tab_id" value="{{ current_tab_id }}">
+<div class="form-grid">
+<div class="form-group">
+<label for="{{ story_form.title.id_for_label }}" class="form-label">Title</label>
+{{ story_form.title }}
+{% for error in story_form.title.errors %}
+<div class="field-error">{{ error }}</div>
+{% endfor %}
+</div>
+<div class="form-group">
+<label for="{{ story_form.customer_name.id_for_label }}" class="form-label">Customer Name</label>
+{{ story_form.customer_name }}
+{% for error in story_form.customer_name.errors %}
+<div class="field-error">{{ error }}</div>
+{% endfor %}
+</div>
+<div class="form-group">
+<label for="{{ story_form.category.id_for_label }}" class="form-label">Category</label>
+{{ story_form.category }}
+{% for error in story_form.category.errors %}
+<div class="field-error">{{ error }}</div>
+{% endfor %}
+</div>
+<div class="form-group">
+<label for="{{ story_form.image.id_for_label }}" class="form-label">Story Image</label>
+{{ story_form.image }}
+{% for error in story_form.image.errors %}
+<div class="field-error">{{ error }}</div>
+{% endfor %}
+</div>
+<div class="form-group form-group--full">
+<label for="{{ story_form.description.id_for_label }}" class="form-label">Description</label>
+{{ story_form.description }}
+{% for error in story_form.description.errors %}
+<div class="field-error">{{ error }}</div>
+{% endfor %}
+<p class="dashboard-form-note">This story appears in the horizontal scroll on the customer landing page.</p>
+</div>
+</div>
+
+<div class="dashboard-form-actions">
+<button type="submit" class="btn btn-primary btn-inline">{% if story_form_mode == 'story_update' %}Update Story{% else %}Create Story{% endif %}</button>
+<button type="button" class="btn btn-light btn-inline" data-close-dashboard-modal>Cancel</button>
+</div>
+</form>
+</div>
+</div>
+
+<div id="customerCrudModal" class="dashboard-modal {% if customer_form.errors or customer_form.non_field_errors or customer_form_mode == 'customer_update' %}dashboard-modal--visible{% endif %}">
+<div class="dashboard-modal__backdrop" data-close-dashboard-modal></div>
+<div class="dashboard-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="customerCrudModalTitle">
+<button type="button" class="dashboard-modal__close" aria-label="Close customer form" data-close-dashboard-modal>&times;</button>
+<div class="surface-header surface-header--form">
+<div>
+<p class="eyebrow">Customer CRUD</p>
+<h2 id="customerCrudModalTitle">{% if customer_form_mode == 'customer_update' %}Edit Customer{% else %}Add Customer{% endif %}</h2>
+</div>
+{% if customer_form_mode == 'customer_update' %}
+<a href="{% url 'superuser_dashboard' %}{% if current_tab_id %}?tab_id={{ current_tab_id }}{% endif %}" class="btn btn-light btn-inline">Reset</a>
+{% endif %}
+</div>
+
+{% if customer_form.non_field_errors %}
+<div class="form-error">
+{% for error in customer_form.non_field_errors %}
+<div>{{ error }}</div>
+{% endfor %}
+</div>
+{% endif %}
+
+<form method="post" class="planner-form dashboard-crud-form">
+{% csrf_token %}
+<input type="hidden" name="dashboard_action" value="{{ customer_form_mode }}">
+<input type="hidden" name="record_id" value="{{ customer_form_record_id }}">
+<input type="hidden" name="tab_id" value="{{ current_tab_id }}">
+<div class="form-grid">
+<div class="form-group">
+<label for="{{ customer_form.name.id_for_label }}" class="form-label">Name</label>
+{{ customer_form.name }}
+{% for error in customer_form.name.errors %}
+<div class="field-error">{{ error }}</div>
+{% endfor %}
+</div>
+<div class="form-group">
+<label for="{{ customer_form.email.id_for_label }}" class="form-label">Email</label>
+{{ customer_form.email }}
+{% for error in customer_form.email.errors %}
+<div class="field-error">{{ error }}</div>
+{% endfor %}
+</div>
+<div class="form-group">
+<label for="{{ customer_form.phone.id_for_label }}" class="form-label">Phone</label>
+{{ customer_form.phone }}
+{% for error in customer_form.phone.errors %}
+<div class="field-error">{{ error }}</div>
+{% endfor %}
+</div>
+<div class="form-group">
+<label for="{{ customer_form.status.id_for_label }}" class="form-label">Status</label>
+{{ customer_form.status }}
+{% for error in customer_form.status.errors %}
+<div class="field-error">{{ error }}</div>
+{% endfor %}
+</div>
+<div class="form-group form-group--full">
+<label for="{{ customer_form.password.id_for_label }}" class="form-label">Password</label>
+{{ customer_form.password }}
+{% for error in customer_form.password.errors %}
+<div class="field-error">{{ error }}</div>
+{% endfor %}
+<p class="dashboard-form-note">A customer license number is generated automatically. Leave password blank while editing to keep the current password.</p>
+</div>
+</div>
+
+<div class="dashboard-form-actions">
+<button type="submit" class="btn btn-primary btn-inline">{% if customer_form_mode == 'customer_update' %}Update Customer{% else %}Create Customer{% endif %}</button>
+<button type="button" class="btn btn-light btn-inline" data-close-dashboard-modal>Cancel</button>
+</div>
+</form>
+</div>
+</div>
+
+<div id="vendorCrudModal" class="dashboard-modal {% if vendor_form.errors or vendor_form.non_field_errors or vendor_form_mode == 'vendor_update' %}dashboard-modal--visible{% endif %}">
+<div class="dashboard-modal__backdrop" data-close-dashboard-modal></div>
+<div class="dashboard-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="vendorCrudModalTitle">
+<button type="button" class="dashboard-modal__close" aria-label="Close vendor form" data-close-dashboard-modal>&times;</button>
+<div class="surface-header surface-header--form">
+<div>
+<p class="eyebrow">Vendor CRUD</p>
+<h2 id="vendorCrudModalTitle">{% if vendor_form_mode == 'vendor_update' %}Edit Vendor{% else %}Add Vendor{% endif %}</h2>
+</div>
+{% if vendor_form_mode == 'vendor_update' %}
+<a href="{% url 'superuser_dashboard' %}{% if current_tab_id %}?tab_id={{ current_tab_id }}{% endif %}" class="btn btn-light btn-inline">Reset</a>
+{% endif %}
+</div>
+
+{% if vendor_form.non_field_errors %}
+<div class="form-error">
+{% for error in vendor_form.non_field_errors %}
+<div>{{ error }}</div>
+{% endfor %}
+</div>
+{% endif %}
+
+<form method="post" class="planner-form dashboard-crud-form">
+{% csrf_token %}
+<input type="hidden" name="dashboard_action" value="{{ vendor_form_mode }}">
+<input type="hidden" name="record_id" value="{{ vendor_form_record_id }}">
+<input type="hidden" name="tab_id" value="{{ current_tab_id }}">
+<div class="form-grid">
+<div class="form-group">
+<label for="{{ vendor_form.business_name.id_for_label }}" class="form-label">Business Name</label>
+{{ vendor_form.business_name }}
+{% for error in vendor_form.business_name.errors %}
+<div class="field-error">{{ error }}</div>
+{% endfor %}
+</div>
+<div class="form-group">
+<label for="{{ vendor_form.owner_name.id_for_label }}" class="form-label">Owner Name</label>
+{{ vendor_form.owner_name }}
+{% for error in vendor_form.owner_name.errors %}
+<div class="field-error">{{ error }}</div>
+{% endfor %}
+</div>
+<div class="form-group">
+<label for="{{ vendor_form.email.id_for_label }}" class="form-label">Email</label>
+{{ vendor_form.email }}
+{% for error in vendor_form.email.errors %}
+<div class="field-error">{{ error }}</div>
+{% endfor %}
+</div>
+<div class="form-group">
+<label for="{{ vendor_form.phone.id_for_label }}" class="form-label">Phone</label>
+{{ vendor_form.phone }}
+{% for error in vendor_form.phone.errors %}
+<div class="field-error">{{ error }}</div>
+{% endfor %}
+</div>
+<div class="form-group">
+<label for="{{ vendor_form.subscription_id.id_for_label }}" class="form-label">Subscription ID</label>
+{{ vendor_form.subscription_id }}
+{% for error in vendor_form.subscription_id.errors %}
+<div class="field-error">{{ error }}</div>
+{% endfor %}
+</div>
+<div class="form-group">
+<label for="{{ vendor_form.status.id_for_label }}" class="form-label">Status</label>
+{{ vendor_form.status }}
+{% for error in vendor_form.status.errors %}
+<div class="field-error">{{ error }}</div>
+{% endfor %}
+</div>
+<div class="form-group form-group--full">
+<label for="{{ vendor_form.password.id_for_label }}" class="form-label">Password</label>
+{{ vendor_form.password }}
+{% for error in vendor_form.password.errors %}
+<div class="field-error">{{ error }}</div>
+{% endfor %}
+<p class="dashboard-form-note">A vendor license number is generated automatically. Leave password blank while editing to keep the current password.</p>
+</div>
+</div>
+
+<div class="dashboard-form-actions">
+<button type="submit" class="btn btn-primary btn-inline">{% if vendor_form_mode == 'vendor_update' %}Update Vendor{% else %}Create Vendor{% endif %}</button>
+<button type="button" class="btn btn-light btn-inline" data-close-dashboard-modal>Cancel</button>
+</div>
+</form>
+</div>
+</div>
+
+<div id="giftingProductCrudModal" class="dashboard-modal {% if gifting_product_form.errors or gifting_product_form.non_field_errors or gifting_product_form_mode == 'gifting_product_update' %}dashboard-modal--visible{% endif %}">
+<div class="dashboard-modal__backdrop" data-close-dashboard-modal></div>
+<div class="dashboard-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="giftingProductCrudModalTitle">
+<button type="button" class="dashboard-modal__close" aria-label="Close gifting product form" data-close-dashboard-modal>&times;</button>
+<div class="surface-header surface-header--form">
+<div>
+<p class="eyebrow">Gifting Product CRUD</p>
+<h2 id="giftingProductCrudModalTitle">{% if gifting_product_form_mode == 'gifting_product_update' %}Edit Product{% else %}Add Product{% endif %}</h2>
+</div>
+{% if gifting_product_form_mode == 'gifting_product_update' %}
+<a href="{% url 'superuser_dashboard' %}{% if current_tab_id %}?tab_id={{ current_tab_id }}{% endif %}#giftingProductsSection" class="btn btn-light btn-inline">Reset</a>
+{% endif %}
+</div>
+
+{% if gifting_product_form.non_field_errors %}
+<div class="form-error">
+{% for error in gifting_product_form.non_field_errors %}
+<div>{{ error }}</div>
+{% endfor %}
+</div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="planner-form dashboard-crud-form">
+{% csrf_token %}
+<input type="hidden" name="dashboard_action" value="{{ gifting_product_form_mode }}">
+<input type="hidden" name="record_id" value="{{ gifting_product_form_record_id }}">
+<input type="hidden" name="tab_id" value="{{ current_tab_id }}">
+<div class="form-grid">
+<div class="form-group">
+<label for="{{ gifting_product_form.name.id_for_label }}" class="form-label">Product Name</label>
+{{ gifting_product_form.name }}
+{% for error in gifting_product_form.name.errors %}
+<div class="field-error">{{ error }}</div>
+{% endfor %}
+</div>
+<div class="form-group">
+<label for="{{ gifting_product_form.price.id_for_label }}" class="form-label">Price</label>
+{{ gifting_product_form.price }}
+{% for error in gifting_product_form.price.errors %}
+<div class="field-error">{{ error }}</div>
+{% endfor %}
+</div>
+<div class="form-group">
+<label for="{{ gifting_product_form.minimum_order_quantity.id_for_label }}" class="form-label">Minimum Order Quantity</label>
+{{ gifting_product_form.minimum_order_quantity }}
+{% for error in gifting_product_form.minimum_order_quantity.errors %}
+<div class="field-error">{{ error }}</div>
+{% endfor %}
+</div>
+<div class="form-group form-group--full dashboard-checkbox-row">
+<label for="{{ gifting_product_form.is_active.id_for_label }}" class="form-label">Visible to Customers</label>
+{{ gifting_product_form.is_active }}
+</div>
+
+<div class="form-group form-group--full">
+<label for="{{ gifting_product_form.images.id_for_label }}" class="form-label">Upload Product Images</label>
+{{ gifting_product_form.images }}
+{% for error in gifting_product_form.images.errors %}
+<div class="field-error">{{ error }}</div>
+{% endfor %}
+<p class="dashboard-form-note">Upload one or more catalog images. Choose exactly one as the customization preview image.</p>
+</div>
+
+<div class="form-group form-group--full product-gallery-manager" data-product-gallery-manager>
+{{ gifting_product_form.new_preview_index }}
+<label class="form-label">Customization Preview Image</label>
+
+{% if gifting_product_form.instance.pk and gifting_product_form.instance.catalog_images.all %}
+<div class="product-gallery-manager__grid">
+{% for product_image in gifting_product_form.instance.catalog_images.all %}
+<div class="product-gallery-manager__item">
+<img src="{{ product_image.image.url }}" alt="{{ product_image.alt_text|default:gifting_product_form.instance.name }}">
+<label class="product-gallery-manager__choice">
+<input type="radio" name="{{ gifting_product_form.prefix }}-existing_preview_image" value="{{ product_image.id }}" data-existing-preview-option {% if product_image.is_customization_preview %}checked{% endif %}>
+<span>Use for customization</span>
+</label>
+<label class="product-gallery-manager__remove">
+<input type="checkbox" name="{{ gifting_product_form.prefix }}-delete_image_ids" value="{{ product_image.id }}" data-delete-product-image>
+<span>Remove image</span>
+</label>
+{% if product_image.is_customization_preview %}
+<span class="product-gallery-manager__badge">Current Preview</span>
+{% endif %}
+</div>
+{% endfor %}
+</div>
+{% endif %}
+
+<div class="product-gallery-manager__new" data-product-upload-previews></div>
+<p class="dashboard-form-note">Customer text and logo overlays will render only on the selected customization preview image.</p>
+{% for error in gifting_product_form.existing_preview_image.errors %}
+<div class="field-error">{{ error }}</div>
+{% endfor %}
+{% for error in gifting_product_form.new_preview_index.errors %}
+<div class="field-error">{{ error }}</div>
+{% endfor %}
+</div>
+</div>
+
+<div class="dashboard-form-actions">
+<button type="submit" class="btn btn-primary btn-inline">{% if gifting_product_form_mode == 'gifting_product_update' %}Update Product{% else %}Create Product{% endif %}</button>
+<button type="button" class="btn btn-light btn-inline" data-close-dashboard-modal>Cancel</button>
+</div>
+</form>
+</div>
+</div>
+
+<div id="entityModal" class="entity-modal">
+<div class="entity-modal__backdrop" data-entity-close></div>
+<div class="entity-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="entityModalTitle">
+<button type="button" class="entity-modal__close" aria-label="Close details" data-entity-close>&times;</button>
+<p class="eyebrow" id="entityModalType">Details</p>
+<h2 id="entityModalTitle">Record Details</h2>
+<p class="entity-modal__subtitle" id="entityModalSubtitle"></p>
+<div class="entity-modal__grid">
+<div class="entity-modal__card">
+<span class="entity-modal__label">License</span>
+<strong id="entityModalLicense"></strong>
+</div>
+<div class="entity-modal__card">
+<span class="entity-modal__label">Status</span>
+<strong id="entityModalStatus"></strong>
+</div>
+</div>
+<div class="entity-modal__meta" id="entityModalExtra"></div>
+</div>
+</div>
+
+<script src="{% static 'script.js' %}"></script>
+
+</body>
+</html>
